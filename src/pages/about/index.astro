@@ -4,8 +4,8 @@ import TransparencyNotice from '../../components/TransparencyNotice.astro';
 import { observatorySite, observatoryStats } from '../../lib/observatory-store.ts';
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `关于 ${observatorySite.site_name}：收录标准与运营定位`;
-const pageDescription = `介绍 ${observatorySite.site_name} 的数据采集来源、单一真源静态核算架构、零中转直链原则与 ${observatorySite.default_year} 年校对准则。`;
+const pageTitle = `关于 ${observatorySite.site_name}：${observatorySite.default_year} 靠谱机场推荐收录准则与运营定位`;
+const pageDescription = `介绍 ${observatorySite.site_name} 的机场评测收录标准、单一真源静态核算架构、零中转直链原则与 ${observatorySite.default_year} 年校对准则。`;
 
 const schemas = [
   {
@@ -22,7 +22,7 @@ const schemas = [
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/about/"
-  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '关于观察站' }]}
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '关于本站' }]}
   schemas={schemas}
 >
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-4">

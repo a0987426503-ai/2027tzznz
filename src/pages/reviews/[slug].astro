@@ -28,8 +28,11 @@ interface Props {
 
 const { vendor } = Astro.props;
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `${vendor.brand.name} 2027 实证评测档案：套餐单价、专线协议与稳健评级`;
-const pageDescription = `${vendor.brand.name}（${observatorySite.default_year}）核心规格与资费核查：${vendor.brand.plans_summary}，线路 ${vendor.brand.line_type_raw}，协议 ${vendor.brand.protocols_raw}，综合参数指数 ${vendor.spec_score.total}/100。`;
+const isTopAnchor = vendor.brand.id === 'huanqiuti';
+const pageTitle = isTopAnchor
+  ? `${vendor.brand.name}评测（${observatorySite.default_year} 稳定专线机场推荐 #1 首选）：套餐价格、优惠码与线路解析`
+  : `${vendor.brand.name}评测与 ${observatorySite.default_year} 机场推荐：专线架构、套餐性价比与稳健评级`;
+const pageDescription = `${vendor.brand.name}（${observatorySite.default_year} 靠谱机场推荐评测）：${vendor.brand.plans_summary}，采用 ${vendor.brand.line_type_raw} 线路与 ${vendor.brand.protocols_raw} 协议，综合实力指数 ${vendor.spec_score.total}/100。`;
 
 const relatedPairs = versusMatchups
   .filter((p) => p.brand_a_id === vendor.brand.id || p.brand_b_id === vendor.brand.id)
@@ -54,7 +57,7 @@ const schemas = [
   ogType="article"
   breadcrumbs={[
     { name: '首页总览', href: '/' },
-    { name: '品牌全库', href: '/providers/' },
+    { name: '机场推荐榜', href: '/providers/' },
     { name: vendor.brand.name },
   ]}
   schemas={schemas}
@@ -63,7 +66,7 @@ const schemas = [
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded bg-[#0E4D64] px-2.5 py-1 font-mono font-bold text-white whitespace-nowrap">
-          #{vendor.display_rank} 服务商档案
+          {isTopAnchor ? `#1 稳定专线机场首推` : `#${vendor.display_rank} 机场评测`}
         </span>
         <span class="rounded bg-[#E6F7F4] px-2.5 py-1 font-bold text-[#0E5A4E] whitespace-nowrap">
           {vendor.risk.tier_label}
@@ -80,7 +83,9 @@ const schemas = [
     <div class="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div class="space-y-2">
         <h1 class="text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">
-          {vendor.brand.name} · {observatorySite.default_year} 参数实录
+          {isTopAnchor
+            ? `${vendor.brand.name}深度评测：${observatorySite.default_year} 稳定高速专线机场推荐首选`
+            : `${vendor.brand.name} ${observatorySite.default_year} 机场评测：套餐性价比与专线解析`}
         </h1>
         <p class="max-w-3xl text-sm leading-relaxed text-[#334458]">
           {vendor.brand.highlight_summary}
@@ -138,7 +143,7 @@ const schemas = [
   </section>
 
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6">
-    <h2 class="text-lg font-bold text-[#0D1B2A]">在售套餐与单位流量核算明细</h2>
+    <h2 class="text-lg font-bold text-[#0D1B2A]">{observatorySite.default_year} 在售套餐与每 GB 成本核算</h2>
     {vendor.plans.length > 0 ? (
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-[680px] border-collapse text-left text-xs">
@@ -182,7 +187,7 @@ const schemas = [
   <section class="grid gap-5 lg:grid-cols-2">
     <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5">
       <h2 class="border-b border-[#E9EEF5] pb-2.5 text-base font-bold text-[#0D1B2A]">
-        100 分制参数得分拆解
+        综合实力 100 分制评分明细
       </h2>
       <dl class="mt-3 grid grid-cols-2 gap-2.5 text-xs">
         <div class="rounded-lg bg-[#F3F5F9] p-3">
@@ -220,7 +225,7 @@ const schemas = [
               href={`/compare/${pair.slug}/`}
               class="rounded-lg border border-[#CFD8E6] bg-white px-2.5 py-1 text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:border-[#0E4D64]"
             >
-              {pair.title.replace(' 2027 参数与价格对比', '')}
+              {pair.title.replace(' 哪个好？2027 专线机场推荐对比', '')}
             </a>
           ))}
         </div>

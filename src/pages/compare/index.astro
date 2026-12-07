@@ -8,8 +8,8 @@ import {
 } from '../../lib/observatory-store.ts';
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `${observatorySite.default_year} 机场 1v1 横向参数对比中心（${versusMatchups.length} 组对决）`;
-const pageDescription = `集中对照热门一线 IEPL/IPLC 专线服务商在入门月付、年付月均、每 GB 单价、协议兼容与优惠码维度的真实差异。`;
+const pageTitle = `${observatorySite.default_year} 热门机场 1v1 对比评测：${versusMatchups.length} 组高速专线与性价比对决`;
+const pageDescription = `针对 ${observatorySite.default_year} 机场推荐热门候选展开 1v1 深度对比，直观比较一线 IEPL/IPLC 专线机场在月付门槛、年付月均、单 GB 成本与协议兼容性上的真实差异。`;
 
 const schemas = [
   {
@@ -35,7 +35,7 @@ const schemas = [
 >
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
     <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
-      1v1 对比矩阵
+      2027 机场推荐 1v1 对决
     </span>
     <h1 class="mt-3 text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
     <p class="mt-2 text-sm text-[#334458]">{pageDescription}</p>

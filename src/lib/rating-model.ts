@@ -25,14 +25,18 @@ const MS_PER_DAY = 86_400_000;
 const STALE_DAYS_LIMIT = 180;
 export const HIGH_TRAFFIC_MIN_GB = 200;
 export const PRIMARY_ANCHOR_ID = 'huanqiuti';
-export const FIXED_TOP_EIGHT_IDS = [
+export const FIXED_TOP_THREE_IDS = [
   'huanqiuti',
   'dalaoyun',
   'yunjixiexian',
+] as const;
+export const SHUFFLED_MID_THREE_IDS = [
   'shenxingjiasu',
   'liulianyuan',
   'shandianshu',
-  'guangnianti',
+] as const;
+export const FIXED_SEVEN_EIGHT_IDS = [
+  'jilian',
   'guangsuyun',
 ] as const;
 
@@ -77,25 +81,48 @@ export function arrangeVendorsWithSeed(
   records: readonly VendorRecord[],
   seed: number,
 ): VendorRecord[] {
-  const lockedPos = new Map<string, number>(
-    FIXED_TOP_EIGHT_IDS.map((id, idx) => [id, idx]),
+  const topThreePos = new Map<string, number>(
+    FIXED_TOP_THREE_IDS.map((id, idx) => [id, idx]),
+  );
+  const midThreePos = new Map<string, number>(
+    SHUFFLED_MID_THREE_IDS.map((id, idx) => [id, idx]),
+  );
+  const sevenEightPos = new Map<string, number>(
+    FIXED_SEVEN_EIGHT_IDS.map((id, idx) => [id, idx]),
   );
 
-  const topGroup = records
-    .filter((item) => lockedPos.has(item.id))
-    .sort((a, b) => (lockedPos.get(a.id) ?? 99) - (lockedPos.get(b.id) ?? 99));
+  const topThreeGroup = records
+    .filter((item) => topThreePos.has(item.id))
+    .sort((a, b) => (topThreePos.get(a.id) ?? 99) - (topThreePos.get(b.id) ?? 99));
+
+  const midThreeGroup = records
+    .filter((item) => midThreePos.has(item.id))
+    .sort((a, b) => (midThreePos.get(a.id) ?? 99) - (midThreePos.get(b.id) ?? 99));
+
+  const sevenEightGroup = records
+    .filter((item) => sevenEightPos.has(item.id))
+    .sort((a, b) => (sevenEightPos.get(a.id) ?? 99) - (sevenEightPos.get(b.id) ?? 99));
 
   const tailGroup = records
-    .filter((item) => !lockedPos.has(item.id))
-    .sort((a, b) => a.rank - b.rank);
+    .filter(
+      (item) =>
+        !topThreePos.has(item.id) &&
+        !midThreePos.has(item.id) &&
+        !sevenEightPos.has(item.id),
+    )
+    .sort((a, b) => a.id.localeCompare(b.id));
 
   const rng = seededGenerator(seed);
+  for (let i = midThreeGroup.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [midThreeGroup[i], midThreeGroup[j]] = [midThreeGroup[j], midThreeGroup[i]];
+  }
   for (let i = tailGroup.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));
     [tailGroup[i], tailGroup[j]] = [tailGroup[j], tailGroup[i]];
   }
 
-  return [...topGroup, ...tailGroup];
+  return [...topThreeGroup, ...midThreeGroup, ...sevenEightGroup, ...tailGroup];
 }
 
 export function anchorFirstComparator(a: VendorEvaluation, b: VendorEvaluation): number {
@@ -410,8 +437,8 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
   return [
     {
       key: 'spec_index',
-      title: '综合参数榜',
-      subtitle: '按专线架构、存续年限、入门门槛与单价 100 分制核算',
+      title: '2027 综合实力推荐榜',
+      subtitle: '按专线架构、运营年限、月付门槛与单价 100 分制综合核定',
       entries: buildRowsWithAnchor(specSorted, (m, rank) => ({
         rank,
         brand_id: m.brand.id,
@@ -425,8 +452,8 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
     },
     {
       key: 'lowest_monthly_equiv',
-      title: '最低月均榜',
-      subtitle: '循环周期折合每月支出（不含整年总量与不限时包）',
+      title: '高性价比最低月均榜',
+      subtitle: '循环周期折合每月支出由低到高（不含整年总量与不限时包）',
       entries: buildRowsWithAnchor(equivSorted, (m, rank) => ({
         rank,
         brand_id: m.brand.id,
@@ -440,8 +467,8 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
     },
     {
       key: 'lowest_per_gb',
-      title: '单 GB 成本榜',
-      subtitle: '全周期按真实可用流量折算单 GB 价格由低到高',
+      title: '单 GB 流量性价比榜',
+      subtitle: '按真实可用配额折算每 GB 实际支出由低到高排列',
       entries: buildRowsWithAnchor(perGbSorted, (m, rank) => ({
         rank,
         brand_id: m.brand.id,
@@ -455,8 +482,8 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
     },
     {
       key: 'trial_cost',
-      title: '月付入门榜',
-      subtitle: '按首单常规月付起步门槛低高排列，降低本地试错成本',
+      title: '低门槛月付试错榜',
+      subtitle: '按首单常规月付起步价由低到高排列，降低本地体验门槛',
       entries: buildRowsWithAnchor(trialSorted, (m, rank) => ({
         rank,
         brand_id: m.brand.id,
@@ -470,7 +497,7 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
     },
     {
       key: 'large_data_per_gb',
-      title: '大流量单价榜',
+      title: '大流量专线单价榜',
       subtitle: `单月 ≥ ${HIGH_TRAFFIC_MIN_GB}GB 进阶月付套餐的每 GB 边际成本`,
       entries: largeSorted.map((m, idx) => ({
         rank: idx + 1,
@@ -485,7 +512,7 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
     },
     {
       key: 'operating_years',
-      title: '运营存续榜',
+      title: '老牌稳定运营年限榜',
       subtitle: '按公开上线年份统计至 2027 年的持续服务年数',
       entries: buildRowsWithAnchor(tenureSorted, (m, rank) => ({
         rank,
@@ -503,7 +530,7 @@ export function buildLeaderboards(evals: readonly VendorEvaluation[]): MetricLea
 
 export function buildVersusPairs(evals: readonly VendorEvaluation[]): VersusPair[] {
   const focusPool = evals.filter(
-    (m) => m.brand.featured || m.brand.rank <= 10 || m.has_lifetime_plan,
+    (m) => m.brand.featured || m.display_rank <= 10 || m.has_lifetime_plan,
   );
 
   const rawPairs: VersusPair[] = [];
@@ -522,8 +549,8 @@ export function buildVersusPairs(evals: readonly VendorEvaluation[]): VersusPair
         slug,
         brand_a_id: first.brand.id,
         brand_b_id: second.brand.id,
-        title: `${first.brand.name} vs ${second.brand.name} 2027 参数与价格对比`,
-        summary: `对比 ${first.brand.name} 与 ${second.brand.name} 的专线架构、入门月付、折合月均支出与协议兼容差异。`,
+        title: `${first.brand.name} vs ${second.brand.name} 哪个好？2027 专线机场推荐对比`,
+        summary: `2027 机场推荐 1v1 实测对比：深入比较 ${first.brand.name} 与 ${second.brand.name} 的专线架构、月付门槛、折合月均支出、协议兼容与优惠码差异。`,
       });
     }
   }

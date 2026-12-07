@@ -10,8 +10,8 @@ import {
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
 const allGuides = [...guidePosts, ...tutorialGuides];
-const pageTitle = `${observatorySite.default_year} 专线选型指南与实操教程库（${allGuides.length} 篇）`;
-const pageDescription = `汇总 2027 年跨境专线架构解析、VLESS/Trojan 协议演进、单 GB 成本核算与现代客户端迁移实操指南。`;
+const pageTitle = `${observatorySite.default_year} 机场推荐选型指南与专线配置教程（${allGuides.length} 篇深度实务）`;
+const pageDescription = `面向 ${observatorySite.default_year} 机场推荐与高速专线选型，深入讲解 IEPL/IPLC 架构辨析、VLESS/Trojan 协议选择、性价比精算与多端分流配置实操。`;
 
 const schemas = [
   {
@@ -32,12 +32,12 @@ const schemas = [
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/guides/"
-  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '百科指南' }]}
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '选型百科' }]}
   schemas={schemas}
 >
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
     <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
-      纯干货选型百科 · {allGuides.length} 篇
+      2027 机场选型百科 · {allGuides.length} 篇
     </span>
     <h1 class="mt-3 text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
     <p class="mt-2 text-sm text-[#334458]">{pageDescription}</p>

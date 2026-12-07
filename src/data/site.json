@@ -1,26 +1,26 @@
 {
   "site_id": "observatory-2027",
-  "site_name": "2027机场观察",
-  "site_tagline": "2027 跨境专线参数核验、单价精算与方案观察站",
-  "domain": "2027jichang.example",
-  "base_url": "https://2027jichang.example",
+  "site_name": "2027梯子指南针",
+  "site_tagline": "2027 稳定专线机场推荐、高速节点评测与高性价比套餐选型指南",
+  "domain": "2027tiziznz.click",
+  "base_url": "https://2027tiziznz.click",
   "language": "zh-CN",
   "default_year": 2027,
   "data_updated_at": "2027-01-01",
   "shuffle_seed": 202709,
   "ui_meta": {
-    "badge_text": "2027 实证观察站",
+    "badge_text": "2027 机场推荐精选",
     "nav_home_label": "首页总览",
-    "anchor_heading": "首席推荐焦点档案",
-    "anchor_subheading": "依据 2027 官方公开资费、专线协议栈与运营年份动态演算",
-    "next_step_heading": "延伸选型与数据核验",
-    "next_step_subheading": "切入同档位优选服务商、六维对比榜单或八大应用场景专题",
+    "anchor_heading": "2027 稳定机场推荐首选",
+    "anchor_subheading": "依据 2027 官方公开资费、IEPL 专线协议与多年稳定运营表现综合评定",
+    "next_step_heading": "2027 好用机场推荐与选型直达",
+    "next_step_subheading": "快速切入靠谱老牌专线品牌、多维实力榜单或八大应用场景推荐专题",
     "disclosure_title": "中立评估口径与推广合作声明"
   },
   "disclosure": {
     "neutrality_statement": "本站仅基于各服务商公开可查的套餐定价、流量周期、专线架构、加密协议与成立年份进行量化核算，客观展示方案特点与适用人群。",
     "affiliate_disclosure": "页面中部分官方直达入口包含合作推荐参数，通过此类入口完成订阅可能为本站带来运营分成，但所有排序规则与数值核算均独立运行。",
-    "methodology_note": "全站收录总量、中位数、每 GB 成本、参数评分与三梯队归属均于静态编译阶段由单一数据源自动生成。",
+    "methodology_note": "本站收录规模、中位数、每 GB 成本、参数评分与三梯队归属均于静态编译阶段由单一数据源自动生成。",
     "no_fabrication_policy": "节点实时负载、并发设备限制与具体应用解锁状态以服务商官网面板最新公告及本地月付实测体验为准。",
     "footer_disclaimer": "本站仅提供公开参数整理与选型参考，不直接提供任何网络接入或代理传输服务。"
   }

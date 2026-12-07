@@ -11,7 +11,7 @@ export function GET() {
   const payload = [
     ...evaluatedVendors.map((m) => ({
       type: 'provider',
-      title: `${m.brand.name} 评测档案`,
+      title: `${m.brand.name} 2027 机场评测`,
       url: `/reviews/${m.brand.slug}/`,
       keywords: [m.brand.name, m.brand.promo_code ?? '', m.brand.line_type_raw, ...m.brand.protocols].filter(Boolean),
       summary: m.brand.plans_summary,

@@ -37,13 +37,13 @@ const currentPath = Astro.url.pathname;
 
 const navTabs = [
   { label: observatorySite.ui_meta.nav_home_label, href: '/' },
-  { label: '榜单矩阵', href: '/ranking/' },
-  { label: '品牌全库', href: '/providers/' },
+  { label: '实力榜单', href: '/ranking/' },
+  { label: '机场推荐榜', href: '/providers/' },
   { label: '横向对比', href: '/compare/' },
   { label: '选型专题', href: '/recommend/' },
   { label: '稳健梯队', href: '/tier-list/' },
-  { label: '百科指南', href: '/guides/' },
-  { label: '客户端库', href: '/clients/' },
+  { label: '选型百科', href: '/guides/' },
+  { label: '客户端指南', href: '/clients/' },
   { label: '排障手册', href: '/issues/' },
   { label: '站内检索', href: '/search/' },
 ];
@@ -167,7 +167,7 @@ const navTabs = [
             </nav>
           ) : (
             <span class="font-mono text-[11px] font-semibold text-[#0E4D64] whitespace-nowrap">
-              {observatorySite.ui_meta.badge_text} · 收录 {observatoryStats.total_brands} 家 / {observatoryStats.total_plans} 档方案
+              {observatorySite.ui_meta.badge_text} · 精选 {observatoryStats.total_brands} 家专线机场 / {observatoryStats.total_plans} 档方案
             </span>
           )}
 
@@ -212,26 +212,26 @@ const navTabs = [
 
           <div>
             <h3 class="text-xs font-bold tracking-wider text-[#0E4D64]">
-              核心数据矩阵
+              机场推荐矩阵
             </h3>
             <ul class="mt-3 space-y-1.5 text-xs">
               <li><a href="/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">首页总览</a></li>
-              <li><a href="/providers/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">全库 {observatoryStats.total_brands} 家档案</a></li>
-              <li><a href="/ranking/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">六维参数排行榜</a></li>
-              <li><a href="/tier-list/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">三梯队稳健矩阵</a></li>
-              <li><a href="/database/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">全站套餐统计库</a></li>
+              <li><a href="/providers/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">{observatoryStats.total_brands} 家精选机场推荐</a></li>
+              <li><a href="/ranking/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">六维实力排行榜</a></li>
+              <li><a href="/tier-list/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">三梯队稳健评级</a></li>
+              <li><a href="/database/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">套餐性价比对比</a></li>
             </ul>
           </div>
 
           <div>
             <h3 class="text-xs font-bold tracking-wider text-[#0E4D64]">
-              选型工具与科普
+              选型对比与指南
             </h3>
             <ul class="mt-3 space-y-1.5 text-xs">
-              <li><a href="/compare/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">1v1 横向对比中心</a></li>
-              <li><a href="/recommend/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">八大高频场景专题</a></li>
+              <li><a href="/compare/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">1v1 热门机场对比</a></li>
+              <li><a href="/recommend/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">八大场景机场推荐</a></li>
               <li><a href="/guides/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">选型指南与教程</a></li>
-              <li><a href="/clients/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">客户端适配图谱</a></li>
+              <li><a href="/clients/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">全平台客户端指南</a></li>
               <li><a href="/issues/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">常见故障排查手册</a></li>
             </ul>
           </div>
@@ -242,7 +242,7 @@ const navTabs = [
             </h3>
             <ul class="mt-3 space-y-1.5 text-xs">
               <li><a href="/methodology/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">评分与稳健模型</a></li>
-              <li><a href="/about/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">关于观察站</a></li>
+              <li><a href="/about/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">关于本站</a></li>
               <li><a href="/changelog/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">数据校对日志</a></li>
               <li><a href="/disclaimer/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">中立与免责声明</a></li>
               <li><a href="/search/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">站内参数检索</a></li>

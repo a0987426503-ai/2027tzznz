@@ -12,8 +12,8 @@ import {
 } from '../../lib/observatory-store.ts';
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `${observatorySite.default_year} 六维机场参数排行榜：综合指数、最低月均与单 GB 成本对照`;
-const pageDescription = `基于 ${observatoryStats.total_brands} 家品牌与 ${observatoryStats.total_plans} 档套餐动态生成的 6 维实证排行榜：综合参数、最低月均、单 GB 成本、月付试错门槛、大流量单价与存续年份。`;
+const pageTitle = `机场推荐 ${observatorySite.default_year} 实力排行榜：综合评分、低价月均与专线性价比六维榜单`;
+const pageDescription = `2027 高速机场推荐与靠谱机场推荐多维榜单：覆盖综合实力评分、最低月均支出、单 GB 流量成本、低门槛月付、大流量套餐与老牌运营年限六大维度，助力精准避坑选型。`;
 
 const anchor = evaluatedVendors[0];
 const jumpLinks = leaderboards.map((b) => ({ id: `board-${b.key}`, text: b.title }));
@@ -37,14 +37,14 @@ const schemas = [
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/ranking/"
-  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '榜单矩阵' }]}
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '实力榜单' }]}
   jumpLinks={jumpLinks}
   schemas={schemas}
 >
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span class="rounded bg-[#0E4D64] px-2.5 py-1 font-bold text-white whitespace-nowrap">
-        六维实时榜单
+        2027 机场推荐六维榜
       </span>
       <span class="font-mono text-[#5C6F84] whitespace-nowrap">
         基准更新：{observatorySite.data_updated_at}

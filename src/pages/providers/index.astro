@@ -11,8 +11,8 @@ import { fmtPerGb, fmtYuan } from '../../lib/rating-model.ts';
 import type { StabilityTier } from '../../types/observatory.ts';
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `${observatorySite.default_year} 全库 ${observatoryStats.total_brands} 家机场服务商规格与评测总览`;
-const pageDescription = `完整收录 ${observatoryStats.total_brands} 家专线与多协议机场服务商档案，涵盖入门月付、年付折合月均、优惠码与三梯队稳健评级。`;
+const pageTitle = `${observatorySite.default_year} 靠谱机场推荐总览：${observatoryStats.total_brands} 家高速 IEPL 专线机场评测与套餐对比`;
+const pageDescription = `汇总 ${observatoryStats.total_brands} 家高口碑 ${observatorySite.default_year} 机场推荐候选品牌，涵盖稳定老牌、高速 IEPL/IPLC 专线与低门槛月付方案，透明对照套餐价格、优惠码与稳健评级。`;
 
 const tierChip: Record<StabilityTier, string> = {
   low: 'bg-[#E6F7F4] text-[#0E5A4E]',
@@ -39,13 +39,13 @@ const schemas = [
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/providers/"
-  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '品牌全库' }]}
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '机场推荐榜' }]}
   schemas={schemas}
 >
   <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span class="rounded bg-[#0E4D64] px-2.5 py-1 font-bold text-white whitespace-nowrap">
-        全库 {observatoryStats.total_brands} 家档案索引
+        2027 好用机场精选 · {observatoryStats.total_brands} 家
       </span>
       <span class="font-mono text-[#5C6F84] whitespace-nowrap">
         共 {observatoryStats.total_plans} 档套餐 · 更新 {observatorySite.data_updated_at}

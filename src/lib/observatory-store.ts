@@ -54,11 +54,7 @@ export const vendorById = new Map<string, VendorEvaluation>(
 
 export const featuredVendors: VendorEvaluation[] = evaluatedVendors
   .filter((m) => m.brand.featured)
-  .sort(
-    (a, b) =>
-      anchorFirstComparator(a, b) ||
-      (a.brand.featured_order ?? 999) - (b.brand.featured_order ?? 999),
-  );
+  .sort((a, b) => a.display_rank - b.display_rank);
 
 export const leaderboards = buildLeaderboards(evaluatedVendors);
 export const versusMatchups = buildVersusPairs(evaluatedVendors);
@@ -99,7 +95,11 @@ export function filterVendorsByTopic(slug: string): VendorEvaluation[] {
     case 'non-expiring':
       pool = evaluatedVendors
         .filter((m) => m.has_lifetime_plan)
-        .sort((a, b) => (a.lowest_per_gb ?? 999) - (b.lowest_per_gb ?? 999));
+        .sort(
+          (a, b) =>
+            (a.lowest_per_gb ?? 999) - (b.lowest_per_gb ?? 999) ||
+            a.display_rank - b.display_rank,
+        );
       break;
     case 'iepl':
       pool = evaluatedVendors
@@ -120,13 +120,18 @@ export function filterVendorsByTopic(slug: string): VendorEvaluation[] {
         .filter((m) => m.plans.some((p) => p.period === 'month' && p.data_gb >= 300))
         .sort(
           (a, b) =>
-            (a.large_data_best_per_gb ?? 999) - (b.large_data_best_per_gb ?? 999),
+            (a.large_data_best_per_gb ?? 999) - (b.large_data_best_per_gb ?? 999) ||
+            a.display_rank - b.display_rank,
         );
       break;
     case 'trojan':
       pool = evaluatedVendors
         .filter((m) => m.brand.protocols.includes('Trojan'))
-        .sort((a, b) => b.spec_score.total - a.spec_score.total);
+        .sort(
+          (a, b) =>
+            b.spec_score.total - a.spec_score.total ||
+            a.display_rank - b.display_rank,
+        );
       break;
     case 'veteran':
       pool = evaluatedVendors
@@ -135,7 +140,8 @@ export function filterVendorsByTopic(slug: string): VendorEvaluation[] {
           (a, b) =>
             anchorFirstComparator(a, b) ||
             (b.operating_years ?? 0) - (a.operating_years ?? 0) ||
-            b.spec_score.total - a.spec_score.total,
+            b.spec_score.total - a.spec_score.total ||
+            a.display_rank - b.display_rank,
         );
       break;
     case 'backup':
@@ -147,7 +153,8 @@ export function filterVendorsByTopic(slug: string): VendorEvaluation[] {
         )
         .sort(
           (a, b) =>
-            (a.primary_monthly_plan?.price ?? 999) - (b.primary_monthly_plan?.price ?? 999),
+            (a.primary_monthly_plan?.price ?? 999) - (b.primary_monthly_plan?.price ?? 999) ||
+            a.display_rank - b.display_rank,
         );
       break;
     default:

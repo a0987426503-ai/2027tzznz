@@ -4,8 +4,8 @@ import TransparencyNotice from '../../components/TransparencyNotice.astro';
 import { observatorySite, observatoryStats } from '../../lib/observatory-store.ts';
 
 const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
-const pageTitle = `${observatorySite.default_year} 数据校对与版本更新日志`;
-const pageDescription = `记录 ${observatorySite.site_name} 自 ${observatorySite.data_updated_at} 起的套餐收录、算法更新与静态站点构建校验日志。`;
+const pageTitle = `${observatorySite.default_year} 机场推荐数据校对与版本更新日志`;
+const pageDescription = `记录 ${observatorySite.site_name} 自 ${observatorySite.data_updated_at} 起的专线机场套餐收录、排名规则更新与站点构建校验日志。`;
 
 const entries = [
   {

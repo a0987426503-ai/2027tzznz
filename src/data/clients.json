@@ -3,7 +3,7 @@
     "id": "clash-verge",
     "slug": "clash-verge",
     "name": "Clash Verge Rev",
-    "title": "Clash Verge Rev 订阅导入与 Mihomo 规则分流调优手册（2027 电脑端指南）",
+    "title": "2027 电脑端高速机场推荐搭档：Clash Verge Rev 订阅导入与 Mihomo 分流调优",
     "aliases": ["Clash Verge", "Clash Meta", "Mihomo"],
     "platforms": ["Windows", "macOS", "Linux"],
     "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
@@ -34,7 +34,7 @@
       {
         "heading": "三、DNS 解析防污染、系统代理与 TUN 虚拟网卡取舍",
         "paragraphs": [
-          "桌面环境中最常见的隐性瓶颈来自域名解析污染与代理接管不完全。在内置 DNS 策略选择上，Mihomo 推荐搭配 Fake-IP 模式配合安全加密上游解析（DoH/DoT），浏览器发起访问时本地无需等待远端返回真实地址即可直接进入策略判定流程，从而显著压缩首屏响应等待时间。若遇到极少数需要获取真实内网地址的局域网开发工具，可将对应内网后缀加入 Fake-IP 跳过清单。",
+          "桌面环境中最常见的隐性瓶颈来自域名解析污染与代理接管不完全。在内置 DNS 策略选择上，Mihomo 推荐搭配 Fake-IP 模式配合安全加密上游解析（DoH/DoT），浏览器发起访问时本地无需等待远端返回真实地址即可直接进入策略判定流程，从而显著压缩首屏响应等待时间。若遇到极少数需要获取真实内网地址的局域网开发工具，可将对应内网后缀加入 Fake-IP 跳过列表。",
           "针对终端命令行、Git 客户端与桌面开发工具不读取操作系统 HTTP 代理设置的问题，Clash Verge Rev 提供了独立的系统服务模式与 TUN 虚拟网卡开关。轻度网页浏览时保持常规系统代理即可节省后台开销；一旦涉及终端同步、容器镜像拉取或跨区客户端协同，先在设置页安装后台服务并点亮 TUN 模式开关，系统底层网卡驱动便会统一接管全机流量，同时依靠规则分流保证国内业务高速直连。"
         ]
       },
@@ -73,7 +73,7 @@
       },
       {
         "q": "开启 TUN 模式后出现个别国内办公内网或本地打印机无法访问如何处理？",
-        "a": "检查覆写配置与系统路由设置，确认私有内网网段与公司内部域名后缀已被列入直连规则及 Fake-IP 过滤清单，同时避免与企业专用 VPN 软件同时抢占虚拟网卡路由。"
+        "a": "检查覆写配置与系统路由设置，确认私有内网网段与公司内部域名后缀已被列入直连规则及 Fake-IP 过滤列表，同时避免与企业专用 VPN 软件同时抢占虚拟网卡路由。"
       },
       {
         "q": "在寻找高性价比方案时，如何利用客户端减少不必要的月度配额消耗？",
@@ -86,7 +86,7 @@
     "id": "shadowrocket",
     "slug": "shadowrocket",
     "name": "Shadowrocket（小火箭）",
-    "title": "Shadowrocket（小火箭）iOS 订阅导入、按需分流与省电调优全解（2027）",
+    "title": "2027 iOS 稳定机场推荐必备：Shadowrocket（小火箭）订阅导入与按需分流指南",
     "aliases": ["小火箭", "Shadowrocket"],
     "platforms": ["iOS", "iPadOS", "macOS (Apple Silicon)"],
     "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
@@ -169,7 +169,7 @@
     "id": "v2rayn",
     "slug": "v2rayn",
     "name": "v2rayN",
-    "title": "v2rayN 双核调度、真连接测速与 Windows 路由配置进阶（2027）",
+    "title": "2027 Windows 靠谱机场推荐前端：v2rayN 双核调度、真连接测速与路由配置",
     "aliases": ["v2rayN", "Xray-core"],
     "platforms": ["Windows", "Linux", "macOS"],
     "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
@@ -252,7 +252,7 @@
     "id": "sing-box",
     "slug": "sing-box",
     "name": "sing-box",
-    "title": "sing-box 统一内核架构、Rule Set 规则集与跨平台部署手册（2027）",
+    "title": "2027 跨平台专线机场推荐引擎：sing-box 统一内核、Rule Set 分流部署手册",
     "aliases": ["sing-box", "SFA", "SFI", "SFM"],
     "platforms": ["Android", "iOS", "macOS", "Windows", "Linux"],
     "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
@@ -335,7 +335,7 @@
     "id": "stash",
     "slug": "stash",
     "name": "Stash",
-    "title": "Stash 苹果全生态 Clash YAML 同构、抓包审计与 Apple TV 联动指南（2027）",
+    "title": "2027 苹果全生态好用机场推荐工具：Stash YAML 同构与 Apple TV 联动指南",
     "aliases": ["Stash", "iOS Clash"],
     "platforms": ["iOS", "iPadOS", "macOS", "tvOS"],
     "supported_protocols": ["VLESS", "Trojan", "Shadowsocks", "VMess", "Hysteria2"],
@@ -352,7 +352,7 @@
       {
         "heading": "一、为什么苹果全家桶用户偏爱 Clash 同构方案",
         "paragraphs": [
-          "对于平时桌面主力使用 Clash Verge Rev 的苹果生态用户而言，切换回手机或平板时如果必须重新学习另一套完全不同的规则格式，不仅维护两份分流清单极为繁琐，还容易因规则不同步造成特定业务在一端流畅、在另一端受阻的割裂体验。",
+          "对于平时桌面主力使用 Clash Verge Rev 的苹果生态用户而言，切换回手机或平板时如果必须重新学习另一套完全不同的规则格式，不仅维护两份分流规则极为繁琐，还容易因规则不同步造成特定业务在一端流畅、在另一端受阻的割裂体验。",
           "Stash 在设计上完整兼容标准 Clash 托管 YAML 规范与现代 Mihomo 扩展协议特性，允许用户将同一条服务商订阅链接无缝同步至 iPhone、iPad、Mac 以及客厅里的 Apple TV。在 2027 年，无论是 VLESS 现代流控参数还是 Trojan 专线节点，Stash 都能直接解析并完整呈现服务商预设的全部地区策略组。"
         ]
       },
@@ -418,7 +418,7 @@
     "id": "quantumult-x",
     "slug": "quantumult-x",
     "name": "Quantumult X",
-    "title": "Quantumult X（圈X）Trojan 原生适配、资源解析器与高阶分流精调（2027）",
+    "title": "2027 圈X 专线机场推荐适配：Quantumult X Trojan 协议解析与高阶分流精调",
     "aliases": ["圈X", "QX", "Quantumult X"],
     "platforms": ["iOS", "iPadOS", "macOS (Apple Silicon)"],
     "supported_protocols": ["Trojan", "Shadowsocks", "VMess", "VLESS"],
@@ -450,7 +450,7 @@
         "heading": "三、策略图标分流矩阵与兜底安全线设置",
         "paragraphs": [
           "圈X 最具辨识度的特性在于可以把不同业务拆分成独立的视觉化策略图标：例如把学术文献、日常检索、跨区流媒体与人工智能辅助工具分别关联到对应策略，并针对每个分组单独设置定时测速或就近地区候选池。这种将路由颗粒度细化到业务级的能力，不仅提升了切换效率，还能直观统计各类业务的流量分布。",
-          "在享受高精度分流的同时，新手最常疏忽的隐患是分流配置底部的兜底策略（Final）。如果把未命中任何已知规则的默认流量盲目指向代理分组，大量国内冷门小众域名就会默默偷跑套餐流量；正确的做法是结合最新的国内域名分流清单，谨慎检查 Final 策略归属，或通过实测日志观察未知域名流量走向后再做精细微调。"
+          "在享受高精度分流的同时，新手最常疏忽的隐患是分流配置底部的兜底策略（Final）。如果把未命中任何已知规则的默认流量盲目指向代理分组，大量国内冷门小众域名就会默默偷跑套餐流量；正确的做法是结合最新的国内域名分流规则集，谨慎检查 Final 策略归属，或通过实测日志观察未知域名流量走向后再做精细微调。"
         ]
       },
       {
@@ -461,7 +461,7 @@
       }
     ],
     "comparison_table": {
-      "caption": "Quantumult X 适配 2027 专线订阅核对清单",
+      "caption": "Quantumult X 适配 2027 专线订阅核对要点",
       "columns": ["配置维度", "原生 Trojan 专线订阅", "通用订阅 + 资源解析器", "稳定调优关键点"],
       "rows": [
         ["节点导入方式", "直接勾选或粘贴圈X 专用地址", "挂载社区标准资源解析器后导入", "核对面板是否开启对应格式开关"],
