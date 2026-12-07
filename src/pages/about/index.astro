@@ -1,0 +1,44 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import { observatorySite, observatoryStats } from '../../lib/observatory-store.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `关于 ${observatorySite.site_name}：收录标准与运营定位`;
+const pageDescription = `介绍 ${observatorySite.site_name} 的数据采集来源、单一真源静态核算架构、零中转直链原则与 ${observatorySite.default_year} 年校对准则。`;
+
+const schemas = [
+  {
+    '@type': 'AboutPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseOrigin}/about/`,
+    dateModified: observatorySite.data_updated_at,
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/about/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '关于观察站' }]}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-4">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      关于本站
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <p class="text-sm leading-relaxed text-[#334458]">
+      {observatorySite.site_name} 致力于构建公开透明、可审计的 {observatorySite.default_year} 专线与跨境服务参数观察库。当前共纳入 {observatoryStats.total_brands} 家服务商、{observatoryStats.total_plans} 档公开套餐方案，所有统计数字均在静态构建期自动演算完成。
+    </p>
+    <ul class="space-y-2 text-sm text-[#334458]">
+      <li>• <strong>零虚构测速</strong>：不编造缺乏本地网络语境的单一截图跑分，只核对公开定价、流量重置规则、专线架构与传输协议。</li>
+      <li>• <strong>直链透明</strong>：全部官方直达入口不经过站内跳板，完整保留原始目标地址与专属优惠码参数。</li>
+      <li>• <strong>统一主域</strong>：全站页面、规范链接、RSS 订阅与唯一网站地图均收敛至主域 {observatorySite.domain}。</li>
+    </ul>
+  </section>
+
+  <TransparencyNotice />
+</ObservatoryShell>

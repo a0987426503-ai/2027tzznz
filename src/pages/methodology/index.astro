@@ -1,0 +1,84 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import { evaluatedVendors, observatorySite } from '../../lib/observatory-store.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const anchor = evaluatedVendors[0];
+const pageTitle = `${observatorySite.default_year} 评分与稳健度模型说明`;
+const pageDescription = `公开透明的 100 分制参数核算规则与三梯队稳健分层方法论，全部数据在静态构建期自动推演。`;
+
+const schemas = [
+  {
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseOrigin}/methodology/`,
+    dateModified: observatorySite.data_updated_at,
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/methodology/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '评分模型' }]}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-4">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      100 分制模型说明
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <p class="text-sm leading-relaxed text-[#334458]">{pageDescription}</p>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 pt-2">
+      <div class="rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4">
+        <div class="text-xs font-bold text-[#0E4D64]">1. 专线传输规格（最高 30 分）</div>
+        <p class="mt-1.5 text-xs text-[#334458]">IEPL / IPLC 专线得 30 分；专线+BGP 多线融合得 24 分；普通直连或中转 14 分；官网实时规格 10 分。</p>
+      </div>
+      <div class="rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4">
+        <div class="text-xs font-bold text-[#0E4D64]">2. 运营存续年数（最高 20 分）</div>
+        <p class="mt-1.5 text-xs text-[#334458]">以 {observatorySite.default_year} 年为基准，连续运行 ≥4 年得 20 分，≥2 年得 16 分，1 年得 12 分，新锐或实时档案 8 分。</p>
+      </div>
+      <div class="rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4">
+        <div class="text-xs font-bold text-[#0E4D64]">3. 试错门槛与单 GB 成本（各 15 分）</div>
+        <p class="mt-1.5 text-xs text-[#334458]">根据最低月付价格与主推月付每 GB 实际支出分阶计分，门槛越低、单位流量越省分值越高。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-3">
+    <h2 class="text-lg font-bold text-[#0D1B2A]">#{anchor.display_rank} {anchor.brand.name} 实时演算算例</h2>
+    <p class="text-xs text-[#5C6F84]">当前总分 {anchor.spec_score.total}/100，归属 {anchor.risk.tier_label}。</p>
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">专线规格</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.line_spec} / 30</dd>
+      </div>
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">存续年数</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.operating_years} / 20</dd>
+      </div>
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">试错门槛</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.trial_cost} / 15</dd>
+      </div>
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">单 GB 成本</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.unit_price} / 15</dd>
+      </div>
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">终端与并发规则</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.device_and_client} / 10</dd>
+      </div>
+      <div class="rounded-lg bg-[#F3F5F9] p-3">
+        <dt class="text-[#5C6F84]">周期弹性</dt>
+        <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.flexibility_and_guarantee} / 10</dd>
+      </div>
+    </dl>
+  </section>
+
+  <TransparencyNotice />
+</ObservatoryShell>

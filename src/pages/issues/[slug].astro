@@ -1,0 +1,64 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import EditorialArticleFrame from '../../components/EditorialArticleFrame.astro';
+import { clientApps, issueGuides, observatorySite } from '../../lib/observatory-store.ts';
+import type { IssueGuideEntry } from '../../types/observatory.ts';
+
+export function getStaticPaths() {
+  return issueGuides.map((issue) => ({
+    params: { slug: issue.slug },
+    props: { issue },
+  }));
+}
+
+interface Props {
+  issue: IssueGuideEntry;
+}
+
+const { issue } = Astro.props;
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+
+const relatedLinks = clientApps.slice(0, 3).map((c) => ({
+  label: `${c.name} 配置手册`,
+  href: `/clients/${c.slug}/`,
+}));
+
+const schemas = [
+  {
+    '@type': 'TechArticle',
+    headline: issue.title,
+    description: issue.summary,
+    datePublished: issue.updated_at,
+    dateModified: issue.updated_at,
+    mainEntityOfPage: `${baseOrigin}/issues/${issue.slug}/`,
+  },
+];
+---
+
+<ObservatoryShell
+  title={issue.title}
+  description={issue.summary}
+  canonicalPath={`/issues/${issue.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页总览', href: '/' },
+    { name: '排障手册', href: '/issues/' },
+    { name: issue.category },
+  ]}
+  schemas={schemas}
+>
+  <EditorialArticleFrame
+    badgeLabel={`排障 · ${issue.category}`}
+    title={issue.title}
+    summary={issue.summary}
+    updatedAt={issue.updated_at}
+    keywords={issue.target_keywords}
+    coreTakeaway={issue.core_takeaway}
+    sections={issue.sections}
+    comparisonTable={issue.comparison_table}
+    stepsTitle="快速修复流程"
+    steps={issue.steps}
+    faqs={issue.faqs}
+    relatedLinks={relatedLinks}
+  />
+</ObservatoryShell>

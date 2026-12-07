@@ -1,0 +1,1042 @@
+---
+import ObservatoryShell from '../layouts/ObservatoryShell.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
+import TransparencyNotice from '../components/TransparencyNotice.astro';
+import {
+  clientApps,
+  evaluatedVendors,
+  featuredVendors,
+  guidePosts,
+  issueGuides,
+  leaderboards,
+  observatorySite,
+  observatoryStats,
+  topicCatalog,
+  tutorialGuides,
+  versusMatchups,
+} from '../lib/observatory-store.ts';
+import {
+  fmtCycleLabel,
+  fmtPerGb,
+  fmtQuotaResetLabel,
+  fmtYuan,
+} from '../lib/rating-model.ts';
+import type { SectionAnchor, StabilityTier } from '../types/observatory.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `2027 机场推荐观察站：${observatoryStats.total_brands} 家专线方案精算、稳健梯队与单价对比`;
+const pageDescription = `${observatorySite.default_year} 机场推荐、稳定机场推荐、便宜机场推荐与专线机场推荐实证观察站：动态核算 ${observatoryStats.total_brands} 家品牌、${observatoryStats.total_plans} 档套餐的月付门槛、年付折合月均、每 GB 成本与三梯队稳健评级。`;
+
+const monthlyVals = evaluatedVendors
+  .map((m) => m.primary_monthly_plan?.price ?? null)
+  .filter((v): v is number => v !== null);
+const minMonthly = monthlyVals.length > 0 ? Math.min(...monthlyVals) : 9.9;
+const maxMonthly = monthlyVals.length > 0 ? Math.max(...monthlyVals) : 30;
+
+const dedicatedCount = evaluatedVendors.filter(
+  (m) =>
+    m.brand.line_category === 'dedicated' ||
+    m.brand.line_category === 'dedicated_bgp',
+).length;
+const dedicatedPct = Math.round(
+  (dedicatedCount / Math.max(1, observatoryStats.total_brands)) * 100,
+);
+const lifetimeCount = evaluatedVendors.filter((m) => m.has_lifetime_plan).length;
+
+const anchor = featuredVendors[0];
+const anchorMonth = anchor.primary_monthly_plan;
+const anchorYear = anchor.plans.find((p) => p.period === 'year') ?? null;
+const runnerUps = featuredVendors.slice(1, 4);
+
+const allPlanItems = evaluatedVendors.flatMap((m) =>
+  m.plans.map((p) => ({ brand: m.brand, plan: p })),
+);
+
+const tierBadgeMap: Record<StabilityTier, string> = {
+  low: 'bg-[#E6F7F4] text-[#0E5A4E] border border-[#0E5A4E]/20',
+  medium: 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#1D4ED8]/20',
+  high: 'bg-[#FEF2F2] text-[#9F1239] border border-[#9F1239]/20',
+};
+
+const tierBands = [
+  {
+    tier: 'low' as const,
+    heading: '第一梯队 · 成熟稳健优选',
+    note: '2025 年及更早上线，公开标明 IEPL/IPLC 或 BGP 专线架构，适合长期主力订阅。',
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'low'),
+  },
+  {
+    tier: 'medium' as const,
+    heading: '第二梯队 · 新锐成长之选',
+    note: `${observatorySite.default_year} 年上线新锐专线服务商，月付试错门槛友好。`,
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'medium'),
+  },
+  {
+    tier: 'high' as const,
+    heading: '第三梯队 · 官网实时核验',
+    note: '采取服务商控制台实时发布方式，最新套餐与节点以官网面板展示为准。',
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'high'),
+  },
+];
+
+const jumpLinks: SectionAnchor[] = [
+  { id: 'obs-hero', text: '1. 观察台总览' },
+  { id: 'obs-interactive-finder', text: '2. 实时标签筛选' },
+  { id: 'obs-tier-wall', text: '3. 三梯队稳健墙' },
+  { id: 'obs-featured-compare', text: '4. 主推6家分栏' },
+  { id: 'obs-rankings-accordion', text: '5. 榜单与全库总表' },
+  { id: 'obs-topics-knowledge', text: '6. 专题百科与FAQ' },
+];
+
+const faqList = [
+  {
+    q: `${observatorySite.default_year} 年机场推荐如何保持客观且可核查？`,
+    a: '全站所有指标、每 GB 单价、100 分制指数与三梯队归属均在静态构建阶段由同一份公开套餐数据自动演算，不虚构任何主观延迟截图；并发设备数、实时负载与解锁情况均以官网控制面板及本地月付实测为准。',
+  },
+  {
+    q: '年付 70GB/年（整年总量）与 60GB/月（按月重置）怎么区分核算？',
+    a: '整年总量年付（如 99 元/年 70GB/年）全年总额度仅为 70GB，计算单价必须用总价除以 70；而 60GB/月 按月重置年付全年合计可用 720GB，二者计费模型不同，分别满足轻度保活与日常连续需求。',
+  },
+  {
+    q: '便宜机场推荐和 IEPL/IPLC 专线机场推荐能兼得吗？',
+    a: `目前全库 ${observatoryStats.total_brands} 家中有 ${dedicatedCount} 家公开采用 IEPL/IPLC 或 BGP 专线，入门月付低至 ${fmtYuan(observatoryStats.lowest_primary_monthly_price?.value ?? null)}，按月重置年付折合月均低至 ${observatoryStats.lowest_monthly_equiv ? `${observatoryStats.lowest_monthly_equiv.value.toFixed(2)} 元/月` : '以官网为准'}。建议优先选择 #1 环球梯等成熟品牌按月体验后转年付。`,
+  },
+  {
+    q: '点击直达官网按钮会跳转站内中转页吗？',
+    a: '绝不经过任何站内跳转或 302 中转。全部官网入口均原样保留目标链接、# Hash 与优惠参数，并规范标注 rel="nofollow sponsored noopener noreferrer"。',
+  },
+];
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: `${observatorySite.site_name}主推专线阵列`,
+    numberOfItems: featuredVendors.length,
+    itemListElement: featuredVendors.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.brand.name,
+      url: `${baseOrigin}/reviews/${item.brand.slug}/`,
+    })),
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: faqList.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/"
+  jumpLinks={jumpLinks}
+  schemas={schemas}
+>
+  <!-- 模块 1：两段式报头 + 4:8 矿青竖卡主推与横向指标条 -->
+  <section id="obs-hero" class="space-y-5">
+    <!-- Zone A：7:5 报头与三步决策路线卡 -->
+    <div class="grid gap-5 lg:grid-cols-12">
+      <div class="flex flex-col justify-center rounded-2xl border border-[#CFD8E6] bg-white p-6 lg:col-span-7">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded bg-[#0E4D64] px-2.5 py-1 font-bold text-white whitespace-nowrap">
+            {observatorySite.default_year} {observatorySite.ui_meta.badge_text}
+          </span>
+          <span class="rounded border border-[#CFD8E6] bg-[#F3F5F9] px-2.5 py-1 font-mono text-[#334458] whitespace-nowrap">
+            SSOT 校对：{observatorySite.data_updated_at}
+          </span>
+        </div>
+
+        <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-[#0D1B2A] sm:text-3xl">
+          {pageTitle}
+        </h1>
+        <p class="mt-2.5 text-sm leading-relaxed text-[#334458]">
+          面向 <strong>2027 机场推荐</strong>、<strong>稳定机场推荐</strong>、<strong>便宜机场推荐</strong>与<strong>专线机场推荐</strong>四类选型场景，将全库 {observatoryStats.total_brands} 家服务商、{observatoryStats.total_plans} 档方案统一折算为可复核的单价、周期与梯队数据。
+        </p>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-2xl border-l-4 border-[#0E4D64] border-y border-r border-y-[#CFD8E6] border-r-[#CFD8E6] bg-white p-5 lg:col-span-5">
+        <div>
+          <div class="text-xs font-bold tracking-wider text-[#0E4D64] whitespace-nowrap">
+            三步防踩坑决策动线
+          </div>
+          <ol class="mt-3 space-y-2.5 text-xs text-[#334458]">
+            <li class="flex items-start gap-2.5">
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E6F2F6] font-mono text-[11px] font-bold text-[#0E4D64] whitespace-nowrap">1</span>
+              <span>优先圈定第一梯队 IEPL/BGP 专线标的，先按最低月付试错一周。</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E6F2F6] font-mono text-[11px] font-bold text-[#0E4D64] whitespace-nowrap">2</span>
+              <span>核对套餐是“按月重置”还是“整年总量”，按真实月耗核算每 GB 支出。</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#E6F2F6] font-mono text-[11px] font-bold text-[#0E4D64] whitespace-nowrap">3</span>
+              <span>确认本地晚高峰平稳后，应用专属优惠码切换长持年付或配齐备灾包。</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2 pt-2">
+          <a
+            href="/ranking/"
+            class="inline-flex items-center rounded-lg bg-[#0E4D64] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap hover:bg-[#093748]"
+          >
+            6 维榜单矩阵 →
+          </a>
+          <a
+            href="/compare/"
+            class="inline-flex items-center rounded-lg border border-[#CFD8E6] bg-[#F3F5F9] px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+          >
+            1v1 横向对比
+          </a>
+          <a
+            href="/providers/"
+            class="inline-flex items-center rounded-lg border border-[#CFD8E6] bg-[#F3F5F9] px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+          >
+            全库 20 家档案
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone B：4:8 矿青竖向 #1 焦点卡 + 右侧 4 格舒展 KPI 与 #2~#4 速览行 -->
+    <div class="grid gap-5 lg:grid-cols-12">
+      <!-- 左 4 栏：深海矿青 #1 环球梯焦点卡 -->
+      <article class="flex flex-col justify-between rounded-2xl bg-[#0E4D64] p-6 text-white lg:col-span-4">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="rounded bg-[#D94E34] px-2.5 py-0.5 text-xs font-bold text-white whitespace-nowrap">
+              #1 观察站首推
+            </span>
+            <span class="rounded bg-white/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#E0F2FE] whitespace-nowrap">
+              指数 {anchor.spec_score.total}/100
+            </span>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-extrabold tracking-tight">
+              <a href={`/reviews/${anchor.brand.slug}/`} class="hover:text-[#E0F2FE] hover:underline">
+                {anchor.brand.name}
+              </a>
+            </h2>
+            <p class="mt-1 text-xs text-[#CDE7F0]">
+              {anchor.brand.launched_year} 年上线 · {anchor.brand.line_type_raw} 专线 · {anchor.brand.protocols_raw}
+            </p>
+          </div>
+
+          <p class="text-xs leading-relaxed text-[#E6F2F6]">
+            {anchor.brand.highlight_summary}
+          </p>
+
+          <dl class="grid grid-cols-2 gap-2.5 rounded-xl bg-[#093748] p-3.5 text-xs">
+            <div>
+              <dt class="text-[11px] text-[#9AC2D1] whitespace-nowrap">月付起步</dt>
+              <dd class="mt-0.5 font-mono font-bold text-white whitespace-nowrap">
+                {anchorMonth ? `${anchorMonth.price}元/${anchorMonth.data_gb}GB` : fmtYuan(null)}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-[#9AC2D1] whitespace-nowrap">年付折合</dt>
+              <dd class="mt-0.5 font-mono font-bold text-[#E0F2FE] whitespace-nowrap">
+                {anchorYear?.monthly_equiv !== null && anchorYear?.monthly_equiv !== undefined ? `${anchorYear.monthly_equiv.toFixed(2)}元/月` : '灵活月付'}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-[#9AC2D1] whitespace-nowrap">最优单价</dt>
+              <dd class="mt-0.5 font-mono font-bold text-white whitespace-nowrap">
+                {fmtPerGb(anchor.lowest_per_gb)}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-[#9AC2D1] whitespace-nowrap">稳健评级</dt>
+              <dd class="mt-0.5 font-semibold text-[#A7F3D0] whitespace-nowrap">
+                第一梯队
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          {anchor.brand.promo_code && (
+            <button
+              type="button"
+              data-copy-code={anchor.brand.promo_code}
+              class="cursor-pointer rounded-lg border border-white/30 bg-white/10 px-3 py-2 font-mono text-xs font-bold text-white whitespace-nowrap hover:bg-white/20"
+            >
+              优惠码 {anchor.brand.promo_code}
+            </button>
+          )}
+          <AffiliateLink
+            brandId={anchor.brand.id}
+            brandName={anchor.brand.name}
+            href={anchor.brand.affiliate_url}
+            label={`直达 ${anchor.brand.name} 官网 →`}
+            class="flex-1 rounded-lg bg-[#D94E34] px-3.5 py-2 text-center text-xs font-bold text-white whitespace-nowrap hover:bg-[#B83B24]"
+          />
+        </div>
+      </article>
+
+      <!-- 右 8 栏：上层 4 格舒展 KPI + 下层 #2~#4 横向速览行 -->
+      <div class="flex flex-col justify-between gap-4 lg:col-span-8">
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="rounded-xl border border-[#CFD8E6] bg-white p-4">
+            <div class="text-xs font-medium text-[#5C6F84] whitespace-nowrap">收录品牌与套餐</div>
+            <div class="mt-1.5 font-mono text-2xl font-extrabold text-[#0D1B2A] whitespace-nowrap tabular-nums">
+              {observatoryStats.total_brands} 家 / {observatoryStats.total_plans} 档
+            </div>
+            <div class="mt-1 text-xs text-[#334458] whitespace-nowrap">
+              含不限时流量包 {lifetimeCount} 家
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#CFD8E6] bg-white p-4">
+            <div class="text-xs font-medium text-[#5C6F84] whitespace-nowrap">专线架构占比</div>
+            <div class="mt-1.5 font-mono text-2xl font-extrabold text-[#0E4D64] whitespace-nowrap tabular-nums">
+              {dedicatedPct}% ({dedicatedCount}家)
+            </div>
+            <div class="mt-1 text-xs text-[#334458] whitespace-nowrap">
+              IEPL / IPLC / BGP 专线
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#CFD8E6] bg-white p-4">
+            <div class="text-xs font-medium text-[#5C6F84] whitespace-nowrap">月付门槛区间</div>
+            <div class="mt-1.5 font-mono text-2xl font-extrabold text-[#0D1B2A] whitespace-nowrap tabular-nums">
+              {minMonthly}~{maxMonthly} 元
+            </div>
+            <div class="mt-1 text-xs text-[#334458] whitespace-nowrap">
+              中位数 {fmtYuan(observatoryStats.median_primary_monthly_price)}
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[#CFD8E6] bg-white p-4">
+            <div class="text-xs font-medium text-[#5C6F84] whitespace-nowrap">最低月均 / 单价</div>
+            <div class="mt-1.5 font-mono text-2xl font-extrabold text-[#D94E34] whitespace-nowrap tabular-nums">
+              {observatoryStats.lowest_monthly_equiv
+                ? `${observatoryStats.lowest_monthly_equiv.value.toFixed(2)} 元/月`
+                : '官网实时'}
+            </div>
+            <div class="mt-1 text-xs text-[#334458] whitespace-nowrap">
+              低至 {fmtPerGb(observatoryStats.lowest_per_gb?.value ?? null)}
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-[#CFD8E6] bg-white p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9EEF5] pb-2.5">
+            <span class="text-xs font-bold text-[#0D1B2A] whitespace-nowrap">
+              第一梯队主力联排 · #2 至 #4 实证速览
+            </span>
+            <a
+              href="/tier-list/"
+              class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline"
+            >
+              查看完整三梯队 →
+            </a>
+          </div>
+
+          <div class="mt-3 divide-y divide-[#E9EEF5]">
+            {runnerUps.map((item) => {
+              const mp = item.primary_monthly_plan;
+              const yp = item.plans.find((p) => p.period === 'year') ?? null;
+              return (
+                <div class="flex flex-col gap-3 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="rounded bg-[#E6F2F6] px-2 py-0.5 font-mono text-xs font-bold text-[#0E4D64] whitespace-nowrap">
+                        #{item.display_rank}
+                      </span>
+                      <a
+                        href={`/reviews/${item.brand.slug}/`}
+                        class="text-sm font-bold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                      >
+                        {item.brand.name}
+                      </a>
+                      <span class="rounded border border-[#CFD8E6] bg-[#F3F5F9] px-2 py-0.5 text-[11px] font-medium text-[#334458] whitespace-nowrap">
+                        {item.brand.line_type_raw}
+                      </span>
+                      <span class="font-mono text-[11px] font-semibold text-[#0E4D64] whitespace-nowrap">
+                        {item.spec_score.total} 分
+                      </span>
+                    </div>
+                    <p class="text-xs text-[#5C6F84]">
+                      月付 {mp ? `${mp.price}元/${mp.data_gb}GB` : '官网实时'} · 年付 {yp ? `${yp.price}元 (${yp.data_gb}GB/月)` : '多档可选'}
+                    </p>
+                  </div>
+
+                  <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    {item.brand.promo_code && (
+                      <button
+                        type="button"
+                        data-copy-code={item.brand.promo_code}
+                        class="cursor-pointer rounded border border-[#CFD8E6] bg-[#F3F5F9] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0E4D64] whitespace-nowrap hover:border-[#0E4D64]"
+                      >
+                        券 {item.brand.promo_code}
+                      </button>
+                    )}
+                    <a
+                      href={`/reviews/${item.brand.slug}/`}
+                      class="rounded border border-[#CFD8E6] bg-white px-2.5 py-1 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+                    >
+                      档案
+                    </a>
+                    <AffiliateLink
+                      brandId={item.brand.id}
+                      brandName={item.brand.name}
+                      href={item.brand.affiliate_url}
+                      label="直达官网 →"
+                      class="rounded bg-[#0E4D64] px-3 py-1 text-xs font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模块 2：实时胶囊标签筛选器与快捷对比发射台 -->
+  <section id="obs-interactive-finder" class="scroll-mt-20 rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6">
+    <div class="flex flex-col gap-3 border-b border-[#E9EEF5] pb-4 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <span class="rounded bg-[#FEF1EE] px-2.5 py-0.5 text-[11px] font-bold text-[#D94E34] whitespace-nowrap">
+          实时标签筛选台
+        </span>
+        <h2 class="mt-1.5 text-xl font-bold text-[#0D1B2A]">
+          按计费偏好与专线协议秒筛适配服务商
+        </h2>
+      </div>
+
+      <div id="obs-filter-chips" class="flex flex-wrap items-center gap-2">
+        <button type="button" data-filter="all" class="obs-chip cursor-pointer rounded-full border border-[#0E4D64] bg-[#0E4D64] px-3.5 py-1.5 text-xs font-bold text-white whitespace-nowrap">
+          全部推荐 ({evaluatedVendors.length})
+        </button>
+        <button type="button" data-filter="under20" class="obs-chip cursor-pointer rounded-full border border-[#CFD8E6] bg-[#F3F5F9] px-3.5 py-1.5 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]">
+          20元内月付
+        </button>
+        <button type="button" data-filter="annual100" class="obs-chip cursor-pointer rounded-full border border-[#CFD8E6] bg-[#F3F5F9] px-3.5 py-1.5 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]">
+          100元内年付
+        </button>
+        <button type="button" data-filter="lifetime" class="obs-chip cursor-pointer rounded-full border border-[#CFD8E6] bg-[#F3F5F9] px-3.5 py-1.5 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]">
+          不限时流量包
+        </button>
+        <button type="button" data-filter="trojan" class="obs-chip cursor-pointer rounded-full border border-[#CFD8E6] bg-[#F3F5F9] px-3.5 py-1.5 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]">
+          支持 Trojan
+        </button>
+        <button type="button" data-filter="tier1" class="obs-chip cursor-pointer rounded-full border border-[#CFD8E6] bg-[#F3F5F9] px-3.5 py-1.5 text-xs font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]">
+          第一梯队老牌
+        </button>
+      </div>
+    </div>
+
+    <div id="obs-finder-results" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {evaluatedVendors.map((m, idx) => {
+        const minMonth = m.primary_monthly_plan?.price ?? 999;
+        const bestYear =
+          m.lowest_monthly_equiv_plan?.period === 'year'
+            ? m.lowest_monthly_equiv_plan.price
+            : 999;
+        return (
+          <div
+            data-finder-card
+            data-under20={minMonth <= 20 ? '1' : '0'}
+            data-annual100={bestYear <= 100 ? '1' : '0'}
+            data-lifetime={m.has_lifetime_plan ? '1' : '0'}
+            data-trojan={m.brand.protocols.includes('Trojan') ? '1' : '0'}
+            data-tier1={m.risk.tier === 'low' ? '1' : '0'}
+            class={`flex flex-col justify-between rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4 ${idx >= 8 ? 'hidden' : ''}`}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <a
+                  href={`/reviews/${m.brand.slug}/`}
+                  class="text-sm font-bold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                >
+                  #{m.display_rank} {m.brand.name}
+                </a>
+                <span class="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-[#0E4D64] whitespace-nowrap">
+                  {m.spec_score.total}分
+                </span>
+              </div>
+              <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+                <span class="rounded bg-white px-2 py-0.5 text-[#334458] whitespace-nowrap">{m.brand.line_type_raw}</span>
+                <span class="rounded bg-white px-2 py-0.5 text-[#334458] whitespace-nowrap">{m.brand.protocols_raw}</span>
+              </div>
+              <div class="mt-2 text-xs text-[#334458]">
+                月付：<strong class="font-mono text-[#0D1B2A] whitespace-nowrap">{m.primary_monthly_plan ? `${m.primary_monthly_plan.price}元/${m.primary_monthly_plan.data_gb}GB` : '官网实时'}</strong>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#CFD8E6] pt-2.5">
+              {m.brand.promo_code ? (
+                <button
+                  type="button"
+                  data-copy-code={m.brand.promo_code}
+                  class="cursor-pointer font-mono text-[11px] font-bold text-[#D94E34] whitespace-nowrap hover:underline"
+                >
+                  券 {m.brand.promo_code}
+                </button>
+              ) : (
+                <span class="text-[11px] text-[#5C6F84] whitespace-nowrap">官网直订</span>
+              )}
+              <AffiliateLink
+                brandId={m.brand.id}
+                brandName={m.brand.name}
+                href={m.brand.affiliate_url}
+                label="直达官网 →"
+                class="rounded bg-[#0E4D64] px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 模块 3：三梯队稳健矩阵前置（第一/二/三梯队全景分布） -->
+  <section id="obs-tier-wall" class="scroll-mt-20 space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <span class="rounded bg-[#E6F7F4] px-2.5 py-0.5 text-[11px] font-bold text-[#0E5A4E] whitespace-nowrap">
+          三梯队稳健矩阵
+        </span>
+        <h2 class="mt-1.5 text-xl font-bold text-[#0D1B2A]">
+          基于运营存续与专线透明度的三梯队分组
+        </h2>
+      </div>
+      <a href="/tier-list/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">
+        梯队完整解析 →
+      </a>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3">
+      {tierBands.map((band) => (
+        <div class="flex flex-col justify-between rounded-2xl border border-[#CFD8E6] bg-white p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class={`rounded px-2.5 py-1 text-xs font-bold whitespace-nowrap ${tierBadgeMap[band.tier]}`}>
+                {band.heading}
+              </span>
+              <span class="font-mono text-xs font-bold text-[#0D1B2A] whitespace-nowrap">
+                {band.items.length} 家
+              </span>
+            </div>
+            <p class="mt-2.5 text-xs leading-relaxed text-[#5C6F84]">
+              {band.note}
+            </p>
+            <div class="mt-3.5 flex flex-wrap gap-1.5">
+              {band.items.map((item) => (
+                <a
+                  href={`/reviews/${item.brand.slug}/`}
+                  class="inline-flex items-center gap-1 rounded-lg border border-[#CFD8E6] bg-[#F3F5F9] px-2.5 py-1 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64] hover:bg-[#E6F2F6] hover:text-[#0E4D64]"
+                >
+                  <span class="font-mono text-[11px] text-[#0E4D64]">#{item.display_rank}</span>
+                  <span>{item.brand.name}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 模块 4：主推 6 家双栏规格对照卡（2 列 × 3 行，每卡左摘要+右套餐表） -->
+  <section id="obs-featured-compare" class="scroll-mt-20 space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <span class="rounded bg-[#E6F2F6] px-2.5 py-0.5 text-[11px] font-bold text-[#0E4D64] whitespace-nowrap">
+          主推 6 家深度陈列
+        </span>
+        <h2 class="mt-1.5 text-xl font-bold text-[#0D1B2A]">
+          一线成熟 IEPL 专线品牌核心规格与套餐对比
+        </h2>
+      </div>
+      <a href="/providers/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">
+        浏览全部 {observatoryStats.total_brands} 家 →
+      </a>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-2">
+      {featuredVendors.map((item) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-[#CFD8E6] bg-white p-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9EEF5] pb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded bg-[#0E4D64] px-2 py-0.5 font-mono text-xs font-bold text-white whitespace-nowrap">
+                  #{item.display_rank}
+                </span>
+                <h3 class="text-lg font-extrabold text-[#0D1B2A]">
+                  <a href={`/reviews/${item.brand.slug}/`} class="hover:text-[#0E4D64] hover:underline">
+                    {item.brand.name}
+                  </a>
+                </h3>
+                <span class={`rounded px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${tierBadgeMap[item.risk.tier]}`}>
+                  {item.risk.tier_label}
+                </span>
+              </div>
+              <span class="font-mono text-xs font-bold text-[#0E4D64] whitespace-nowrap">
+                {item.spec_score.total}/100 分
+              </span>
+            </div>
+
+            <p class="mt-2.5 text-xs leading-relaxed text-[#334458]">
+              {item.brand.highlight_summary}
+            </p>
+
+            <div class="mt-3 overflow-x-auto rounded-xl border border-[#E9EEF5]">
+              <table class="w-full min-w-[440px] border-collapse text-left text-xs">
+                <thead class="bg-[#F3F5F9] text-[11px] font-semibold text-[#5C6F84]">
+                  <tr>
+                    <th class="px-3 py-2 whitespace-nowrap">套餐名称</th>
+                    <th class="px-3 py-2 whitespace-nowrap">周期与重置</th>
+                    <th class="px-3 py-2 whitespace-nowrap">标价</th>
+                    <th class="px-3 py-2 whitespace-nowrap">单 GB 成本</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E9EEF5]">
+                  {item.plans.map((p) => (
+                    <tr>
+                      <td class="px-3 py-2 font-semibold text-[#0D1B2A] whitespace-nowrap">{p.name}</td>
+                      <td class="px-3 py-2 text-[#5C6F84] whitespace-nowrap">
+                        {fmtCycleLabel(p.period)} · {fmtQuotaResetLabel(p.data_period)}
+                      </td>
+                      <td class="px-3 py-2 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                        {p.price} 元
+                      </td>
+                      <td class="px-3 py-2 font-mono text-[#334458] whitespace-nowrap">
+                        {fmtPerGb(p.per_gb)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#5C6F84]">
+              <span class="rounded bg-[#F3F5F9] px-2 py-0.5 whitespace-nowrap">{item.brand.line_type_raw}</span>
+              <span class="rounded bg-[#F3F5F9] px-2 py-0.5 whitespace-nowrap">{item.brand.protocols_raw}</span>
+              {item.brand.promo_code && (
+                <button
+                  type="button"
+                  data-copy-code={item.brand.promo_code}
+                  class="cursor-pointer rounded border border-[#0E4D64]/30 bg-[#E6F2F6] px-2 py-0.5 font-mono font-bold text-[#0E4D64] whitespace-nowrap hover:bg-[#0E4D64] hover:text-white"
+                >
+                  券 {item.brand.promo_code}
+                </button>
+              )}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a
+                href={`/reviews/${item.brand.slug}/`}
+                class="rounded-lg border border-[#CFD8E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64]"
+              >
+                详评
+              </a>
+              <AffiliateLink
+                brandId={item.brand.id}
+                brandName={item.brand.name}
+                href={item.brand.affiliate_url}
+                label="直达官网 →"
+                class="rounded-lg bg-[#0E4D64] px-3 py-1.5 text-xs font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+              />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 模块 5：六维紧凑榜卡 + 全库 20 家总表 + 可折叠 57 档全套餐账本 -->
+  <section id="obs-rankings-accordion" class="scroll-mt-20 space-y-5">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <span class="rounded bg-[#E0F2FE] px-2.5 py-0.5 text-[11px] font-bold text-[#0284C7] whitespace-nowrap">
+          六维实证榜单
+        </span>
+        <h2 class="mt-1.5 text-xl font-bold text-[#0D1B2A]">
+          六大维度客观排名速览（每榜取前 5）
+        </h2>
+      </div>
+      <a href="/ranking/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">
+        查看全榜完整数据 →
+      </a>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {leaderboards.map((board) => (
+        <div class="rounded-2xl border border-[#CFD8E6] bg-white p-4 sm:p-5">
+          <div class="border-b border-[#E9EEF5] pb-2.5">
+            <h3 class="text-sm font-bold text-[#0D1B2A]">{board.title}</h3>
+            <p class="mt-0.5 text-[11px] text-[#5C6F84]">{board.subtitle}</p>
+          </div>
+          <ol class="mt-3 divide-y divide-[#E9EEF5] text-xs">
+            {board.entries.slice(0, 5).map((entry) => (
+              <li class="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                <div class="flex min-w-0 items-center gap-2">
+                  <span
+                    class={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-bold whitespace-nowrap ${
+                      entry.rank === 1
+                        ? 'bg-[#D94E34] text-white'
+                        : 'bg-[#F3F5F9] text-[#334458]'
+                    }`}
+                  >
+                    {entry.rank}
+                  </span>
+                  <a
+                    href={`/reviews/${entry.brand_slug}/`}
+                    class="font-semibold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                  >
+                    {entry.brand_name}
+                  </a>
+                </div>
+                <span class="font-mono font-bold text-[#0E4D64] whitespace-nowrap tabular-nums">
+                  {entry.value} {entry.unit}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+
+    <!-- 全库 20 家总表（列宽舒展排布 + whitespace-nowrap 防止竖排断字） -->
+    <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9EEF5] pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-[#0D1B2A]">
+            全库 {observatoryStats.total_brands} 家服务商核心参数总表
+          </h3>
+          <p class="mt-0.5 text-xs text-[#5C6F84]">
+            #1~#8 固定标杆顺位，#9~#20 按观察站基准种子排列；支持横向滚动保持舒展列宽。
+          </p>
+        </div>
+        <a
+          href="/database/"
+          class="rounded-lg border border-[#CFD8E6] bg-[#F3F5F9] px-3 py-1.5 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64]"
+        >
+          数据分布库 →
+        </a>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[960px] border-collapse text-left text-xs">
+          <thead class="border-b border-[#CFD8E6] bg-[#F3F5F9] text-[11px] font-bold text-[#334458]">
+            <tr>
+              <th class="px-3 py-2.5 whitespace-nowrap">顺位</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">服务商</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">稳健梯队</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">专线与协议</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">月付门槛</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">最低月均 / 单价</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">优惠码</th>
+              <th class="px-3 py-2.5 whitespace-nowrap">参数分</th>
+              <th class="px-3 py-2.5 text-right whitespace-nowrap">直达入口</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E9EEF5]">
+            {evaluatedVendors.map((m) => (
+              <tr class="hover:bg-[#F3F5F9]/70">
+                <td class="px-3 py-2.5 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                  #{m.display_rank}
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <a
+                    href={`/reviews/${m.brand.slug}/`}
+                    class="font-bold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                  >
+                    {m.brand.name}
+                  </a>
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  <span class={`inline-block rounded px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${tierBadgeMap[m.risk.tier]}`}>
+                    {m.risk.tier_label}
+                  </span>
+                </td>
+                <td class="px-3 py-2.5 text-[#334458] whitespace-nowrap">
+                  {m.brand.line_type_raw} · {m.brand.protocols_raw}
+                </td>
+                <td class="px-3 py-2.5 font-mono font-semibold text-[#0D1B2A] whitespace-nowrap">
+                  {m.primary_monthly_plan
+                    ? `${m.primary_monthly_plan.price}元 / ${m.primary_monthly_plan.data_gb}GB`
+                    : '以官网为准'}
+                </td>
+                <td class="px-3 py-2.5 font-mono text-[#334458] whitespace-nowrap">
+                  {m.lowest_monthly_equiv !== null ? `${m.lowest_monthly_equiv.toFixed(2)}元/月` : '官网实时'} · {fmtPerGb(m.lowest_per_gb)}
+                </td>
+                <td class="px-3 py-2.5 whitespace-nowrap">
+                  {m.brand.promo_code ? (
+                    <button
+                      type="button"
+                      data-copy-code={m.brand.promo_code}
+                      class="cursor-pointer rounded border border-[#CFD8E6] bg-[#F3F5F9] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0E4D64] whitespace-nowrap hover:border-[#0E4D64]"
+                    >
+                      {m.brand.promo_code}
+                    </button>
+                  ) : (
+                    <span class="text-[#5C6F84] whitespace-nowrap">官网直订</span>
+                  )}
+                </td>
+                <td class="px-3 py-2.5 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                  {m.spec_score.total}
+                </td>
+                <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                  <AffiliateLink
+                    brandId={m.brand.id}
+                    brandName={m.brand.name}
+                    href={m.brand.affiliate_url}
+                    label="直达官网 →"
+                    class="inline-flex items-center rounded bg-[#0E4D64] px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 可折叠全库 57 档套餐明细表 -->
+      <details class="mt-5 rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4">
+        <summary class="cursor-pointer text-xs font-bold text-[#0E4D64] whitespace-nowrap">
+          展开查看全库 {allPlanItems.length} 档在售套餐单价明细表（含月付、年付、不限时包）
+        </summary>
+        <div class="mt-3 overflow-x-auto rounded-xl border border-[#CFD8E6] bg-white">
+          <table class="w-full min-w-[760px] border-collapse text-left text-xs">
+            <thead class="border-b border-[#CFD8E6] bg-[#F3F5F9] text-[11px] font-bold text-[#334458]">
+              <tr>
+                <th class="px-3 py-2 whitespace-nowrap">服务商</th>
+                <th class="px-3 py-2 whitespace-nowrap">套餐名称</th>
+                <th class="px-3 py-2 whitespace-nowrap">计费与重置</th>
+                <th class="px-3 py-2 whitespace-nowrap">售价</th>
+                <th class="px-3 py-2 whitespace-nowrap">配额</th>
+                <th class="px-3 py-2 whitespace-nowrap">折合月均</th>
+                <th class="px-3 py-2 whitespace-nowrap">单 GB 成本</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E9EEF5]">
+              {allPlanItems.map(({ brand, plan }) => (
+                <tr>
+                  <td class="px-3 py-2 font-semibold text-[#0D1B2A] whitespace-nowrap">
+                    <a href={`/reviews/${brand.slug}/`} class="hover:text-[#0E4D64] hover:underline">
+                      {brand.name}
+                    </a>
+                  </td>
+                  <td class="px-3 py-2 text-[#334458] whitespace-nowrap">{plan.name}</td>
+                  <td class="px-3 py-2 text-[#5C6F84] whitespace-nowrap">
+                    {fmtCycleLabel(plan.period)} · {fmtQuotaResetLabel(plan.data_period)}
+                  </td>
+                  <td class="px-3 py-2 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                    {plan.price} 元
+                  </td>
+                  <td class="px-3 py-2 font-mono text-[#334458] whitespace-nowrap">
+                    {plan.data_gb} GB
+                  </td>
+                  <td class="px-3 py-2 font-mono text-[#334458] whitespace-nowrap">
+                    {plan.monthly_equiv !== null ? `${plan.monthly_equiv.toFixed(2)} 元/月` : '按量不限时'}
+                  </td>
+                  <td class="px-3 py-2 font-mono text-[#D94E34] whitespace-nowrap">
+                    {fmtPerGb(plan.per_gb)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 模块 6：8 大专题 + 18 篇知识库 + 算法算例 + FAQ + 声明 -->
+  <section id="obs-topics-knowledge" class="scroll-mt-20 space-y-5">
+    <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9EEF5] pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0D1B2A]">八大高频场景选型专题与 1v1 热门对照</h2>
+          <p class="mt-0.5 text-xs text-[#5C6F84]">按月付门槛、年付省心、不限时流量与协议生态直达筛选池</p>
+        </div>
+        <a href="/recommend/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">
+          全部专题 →
+        </a>
+      </div>
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {topicCatalog.map((t) => (
+          <a
+            href={`/recommend/${t.slug}/`}
+            class="flex flex-col justify-between rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4 transition-colors hover:border-[#0E4D64] hover:bg-[#E6F2F6]/60"
+          >
+            <div>
+              <h3 class="text-sm font-bold text-[#0D1B2A]">{t.title.replace(/^2027\s*/, '')}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#5C6F84]">{t.summary}</p>
+            </div>
+            <span class="mt-3 inline-block text-xs font-semibold text-[#0E4D64] whitespace-nowrap">
+              进入专题筛选 →
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E9EEF5] pt-4">
+        <span class="text-xs font-bold text-[#0D1B2A] whitespace-nowrap">热门 1v1 对比：</span>
+        {versusMatchups.slice(0, 8).map((pair) => (
+          <a
+            href={`/compare/${pair.slug}/`}
+            class="rounded-lg border border-[#CFD8E6] bg-white px-2.5 py-1 text-xs font-medium text-[#334458] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+          >
+            {pair.title.replace(' 2027 参数与价格对比', '')}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- 18 篇纯干货知识库三栏陈列 -->
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5">
+        <div class="flex items-center justify-between border-b border-[#E9EEF5] pb-2.5">
+          <h3 class="text-sm font-bold text-[#0D1B2A]">选型指南与实操 ({guidePosts.length + tutorialGuides.length}篇)</h3>
+          <a href="/guides/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">全部 →</a>
+        </div>
+        <ul class="mt-3 space-y-2 text-xs">
+          {[...guidePosts, ...tutorialGuides].map((art) => (
+            <li>
+              <a href={`/guides/${art.slug}/`} class="block text-[#334458] hover:text-[#0E4D64] hover:underline">
+                {art.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5">
+        <div class="flex items-center justify-between border-b border-[#E9EEF5] pb-2.5">
+          <h3 class="text-sm font-bold text-[#0D1B2A]">客户端适配库 ({clientApps.length}篇)</h3>
+          <a href="/clients/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">全部 →</a>
+        </div>
+        <ul class="mt-3 space-y-2 text-xs">
+          {clientApps.map((c) => (
+            <li>
+              <a href={`/clients/${c.slug}/`} class="block text-[#334458] hover:text-[#0E4D64] hover:underline">
+                {c.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5">
+        <div class="flex items-center justify-between border-b border-[#E9EEF5] pb-2.5">
+          <h3 class="text-sm font-bold text-[#0D1B2A]">故障排查手册 ({issueGuides.length}篇)</h3>
+          <a href="/issues/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">全部 →</a>
+        </div>
+        <ul class="mt-3 space-y-2 text-xs">
+          {issueGuides.map((iss) => (
+            <li>
+              <a href={`/issues/${iss.slug}/`} class="block text-[#334458] hover:text-[#0E4D64] hover:underline">
+                {iss.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- 100 分制算例与 FAQ -->
+    <div class="grid gap-5 lg:grid-cols-12">
+      <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5 lg:col-span-5">
+        <div class="flex items-center justify-between border-b border-[#E9EEF5] pb-2.5">
+          <h3 class="text-sm font-bold text-[#0D1B2A]">100 分参数指数算例（#{anchor.display_rank} {anchor.brand.name}）</h3>
+          <a href="/methodology/" class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline">评分模型 →</a>
+        </div>
+        <dl class="mt-3 grid grid-cols-2 gap-2.5 text-xs">
+          <div class="rounded-lg bg-[#F3F5F9] p-3">
+            <dt class="text-[#5C6F84]">专线规格 (满分30)</dt>
+            <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.line_spec} 分</dd>
+          </div>
+          <div class="rounded-lg bg-[#F3F5F9] p-3">
+            <dt class="text-[#5C6F84]">存续年数 (满分20)</dt>
+            <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.operating_years} 分</dd>
+          </div>
+          <div class="rounded-lg bg-[#F3F5F9] p-3">
+            <dt class="text-[#5C6F84]">试错门槛 (满分15)</dt>
+            <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.trial_cost} 分</dd>
+          </div>
+          <div class="rounded-lg bg-[#F3F5F9] p-3">
+            <dt class="text-[#5C6F84]">单GB成本 (满分15)</dt>
+            <dd class="mt-1 font-mono font-bold text-[#0E4D64]">{anchor.spec_score.breakdown.unit_price} 分</dd>
+          </div>
+        </dl>
+        <div class="mt-3 flex items-center justify-between rounded-lg bg-[#E6F2F6] px-3.5 py-2.5 text-xs">
+          <span class="font-bold text-[#0D1B2A]">综合参数指数总分</span>
+          <span class="font-mono text-base font-extrabold text-[#0E4D64]">{anchor.spec_score.total} / 100</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-[#CFD8E6] bg-white p-5 lg:col-span-7">
+        <h3 class="border-b border-[#E9EEF5] pb-2.5 text-sm font-bold text-[#0D1B2A]">
+          2027 机场推荐高频疑问解答（FAQ）
+        </h3>
+        <div class="mt-3 space-y-2.5">
+          {faqList.map((f) => (
+            <details class="rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-3.5 text-xs">
+              <summary class="cursor-pointer font-bold text-[#0D1B2A]">{f.q}</summary>
+              <p class="mt-2 leading-relaxed text-[#334458]">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <TransparencyNotice />
+  </section>
+
+  <script is:inline>
+    (() => {
+      const chipsWrap = document.getElementById('obs-filter-chips');
+      const grid = document.getElementById('obs-finder-results');
+      if (!chipsWrap || !grid) return;
+      const cards = Array.from(grid.querySelectorAll('[data-finder-card]'));
+
+      chipsWrap.addEventListener('click', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-filter]') : null;
+        if (!btn) return;
+        const mode = btn.getAttribute('data-filter');
+
+        chipsWrap.querySelectorAll('.obs-chip').forEach((el) => {
+          el.classList.remove('bg-[#0E4D64]', 'text-white', 'border-[#0E4D64]', 'font-bold');
+          el.classList.add('bg-[#F3F5F9]', 'text-[#334458]', 'border-[#CFD8E6]', 'font-semibold');
+        });
+        btn.classList.remove('bg-[#F3F5F9]', 'text-[#334458]', 'border-[#CFD8E6]', 'font-semibold');
+        btn.classList.add('bg-[#0E4D64]', 'text-white', 'border-[#0E4D64]', 'font-bold');
+
+        let shown = 0;
+        cards.forEach((card) => {
+          let match = true;
+          if (mode === 'under20') match = card.getAttribute('data-under20') === '1';
+          else if (mode === 'annual100') match = card.getAttribute('data-annual100') === '1';
+          else if (mode === 'lifetime') match = card.getAttribute('data-lifetime') === '1';
+          else if (mode === 'trojan') match = card.getAttribute('data-trojan') === '1';
+          else if (mode === 'tier1') match = card.getAttribute('data-tier1') === '1';
+
+          if (match && shown < 8) {
+            card.classList.remove('hidden');
+            shown += 1;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    })();
+  </script>
+</ObservatoryShell>

@@ -1,0 +1,133 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import LeadProviderDossier from '../../components/LeadProviderDossier.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import {
+  evaluatedVendors,
+  leaderboards,
+  observatorySite,
+  observatoryStats,
+  vendorById,
+} from '../../lib/observatory-store.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `${observatorySite.default_year} 六维机场参数排行榜：综合指数、最低月均与单 GB 成本对照`;
+const pageDescription = `基于 ${observatoryStats.total_brands} 家品牌与 ${observatoryStats.total_plans} 档套餐动态生成的 6 维实证排行榜：综合参数、最低月均、单 GB 成本、月付试错门槛、大流量单价与存续年份。`;
+
+const anchor = evaluatedVendors[0];
+const jumpLinks = leaderboards.map((b) => ({ id: `board-${b.key}`, text: b.title }));
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: pageTitle,
+    numberOfItems: leaderboards.length,
+    itemListElement: leaderboards.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.title,
+      url: `${baseOrigin}/ranking/#board-${b.key}`,
+    })),
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/ranking/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '榜单矩阵' }]}
+  jumpLinks={jumpLinks}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span class="rounded bg-[#0E4D64] px-2.5 py-1 font-bold text-white whitespace-nowrap">
+        六维实时榜单
+      </span>
+      <span class="font-mono text-[#5C6F84] whitespace-nowrap">
+        基准更新：{observatorySite.data_updated_at}
+      </span>
+    </div>
+    <h1 class="mt-3 text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-2 text-sm text-[#334458]">{pageDescription}</p>
+  </section>
+
+  <LeadProviderDossier vendor={anchor} />
+
+  <div class="space-y-5">
+    {leaderboards.map((board) => (
+      <section
+        id={`board-${board.key}`}
+        class="scroll-mt-20 rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6"
+      >
+        <div class="border-b border-[#E9EEF5] pb-3">
+          <h2 class="text-lg font-bold text-[#0D1B2A]">{board.title}</h2>
+          <p class="mt-0.5 text-xs text-[#5C6F84]">{board.subtitle}</p>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full min-w-[780px] border-collapse text-left text-xs">
+            <thead class="border-b border-[#CFD8E6] bg-[#F3F5F9] text-[11px] font-bold text-[#334458]">
+              <tr>
+                <th class="px-3 py-2.5 whitespace-nowrap">名次</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">服务商</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">对应方案</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">核定数值</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">参数说明</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E9EEF5]">
+              {board.entries.map((entry) => {
+                const vendor = vendorById.get(entry.brand_id);
+                return (
+                  <tr class="hover:bg-[#F3F5F9]/70">
+                    <td class="px-3 py-2.5 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                      #{entry.rank}
+                    </td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">
+                      <a
+                        href={`/reviews/${entry.brand_slug}/`}
+                        class="font-bold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                      >
+                        {entry.brand_name}
+                      </a>
+                    </td>
+                    <td class="px-3 py-2.5 text-[#334458] whitespace-nowrap">{entry.plan_name}</td>
+                    <td class="px-3 py-2.5 font-mono font-bold text-[#D94E34] whitespace-nowrap">
+                      {entry.value} {entry.unit}
+                    </td>
+                    <td class="px-3 py-2.5 text-[#5C6F84] whitespace-nowrap">{entry.note}</td>
+                    <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                      <div class="inline-flex items-center gap-2">
+                        <a
+                          href={`/reviews/${entry.brand_slug}/`}
+                          class="rounded border border-[#CFD8E6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]"
+                        >
+                          档案
+                        </a>
+                        {vendor && (
+                          <AffiliateLink
+                            brandId={vendor.brand.id}
+                            brandName={vendor.brand.name}
+                            href={vendor.brand.affiliate_url}
+                            label="官网 →"
+                            class="rounded bg-[#0E4D64] px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+                          />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <TransparencyNotice />
+</ObservatoryShell>

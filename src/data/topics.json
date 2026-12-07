@@ -1,0 +1,74 @@
+[
+  {
+    "id": "topic-budget",
+    "slug": "budget",
+    "title": "2027 便宜机场推荐：20 元以内月付门槛专题",
+    "keyword_level": 4,
+    "target_keywords": ["便宜机场推荐", "低价机场推荐", "月付机场推荐"],
+    "summary": "汇总主推月付起步价不超过 20 元的服务商，兼顾低试错成本与每 GB 实际支出透明对照。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-annual",
+    "slug": "annual",
+    "title": "2027 高性价比年付机场推荐：120 元以内长持方案",
+    "keyword_level": 4,
+    "target_keywords": ["年付机场推荐", "高性价比机场推荐", "机场优惠码"],
+    "summary": "筛选 120 元以内年付套餐的服务商，严格标注按月重置周期与整年总量配额的核算差异。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-non-expiring",
+    "slug": "non-expiring",
+    "title": "2027 不限时机场推荐：一次性按量流量包汇总",
+    "keyword_level": 4,
+    "target_keywords": ["不限时机场推荐", "按量计费机场", "流量包机场推荐"],
+    "summary": "整理支持一次性不过期流量包的服务商，适用于极低频用网或作为主力订阅之外的二线备份。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-iepl",
+    "slug": "iepl",
+    "title": "2027 IEPL / IPLC 专线机场推荐：传输架构对照",
+    "keyword_level": 5,
+    "target_keywords": ["专线机场推荐", "高速机场推荐", "低延迟机场推荐"],
+    "summary": "聚焦公开标明 IEPL、IPLC 或 BGP 多线融合专线的品牌，按月付门槛与稳健梯队对比。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-high-traffic",
+    "slug": "high-traffic",
+    "title": "2027 大流量机场推荐：300GB/月以上重度套餐",
+    "keyword_level": 4,
+    "target_keywords": ["大流量机场", "高配套餐", "稳定机场推荐"],
+    "summary": "自动筛选提供单月 300GB 及以上高额配额的服务商，按大流量档每 GB 成本排序。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-trojan",
+    "slug": "trojan",
+    "title": "2027 支持 Trojan 协议机场推荐：多端兼容清单",
+    "keyword_level": 3,
+    "target_keywords": ["Trojan 机场推荐", "Surge 机场推荐", "Quantumult X 机场推荐"],
+    "summary": "筛选原生支持 Trojan 加密协议的服务商，便于配合偏好该协议栈的 iOS 与桌面客户端使用。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-veteran",
+    "slug": "veteran",
+    "title": "2027 稳定老牌机场推荐：上线满 2 年品牌整理",
+    "keyword_level": 1,
+    "target_keywords": ["稳定机场推荐", "老牌机场推荐", "靠谱机场推荐"],
+    "summary": "筛选 2025 年及更早上线、运营存续时间达到 2 年及以上的服务商，优先保障长期连续性。",
+    "updated_at": "2027-01-01"
+  },
+  {
+    "id": "topic-backup",
+    "slug": "backup",
+    "title": "2027 备用机场搭配方案：15 元内低起步与按量备灾",
+    "keyword_level": 4,
+    "target_keywords": ["备用机场", "机场试用", "便宜梯子推荐"],
+    "summary": "汇总入门月付 15 元以内或提供不限时按量流量包的标的，构建低成本主备双线路容灾。",
+    "updated_at": "2027-01-01"
+  }
+]

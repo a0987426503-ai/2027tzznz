@@ -1,0 +1,64 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import EditorialArticleFrame from '../../components/EditorialArticleFrame.astro';
+import { clientApps, issueGuides, observatorySite } from '../../lib/observatory-store.ts';
+import type { ClientAppEntry } from '../../types/observatory.ts';
+
+export function getStaticPaths() {
+  return clientApps.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+interface Props {
+  client: ClientAppEntry;
+}
+
+const { client } = Astro.props;
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+
+const relatedLinks = issueGuides.slice(0, 3).map((i) => ({
+  label: i.title.replace(/（2027）$/, ''),
+  href: `/issues/${i.slug}/`,
+}));
+
+const schemas = [
+  {
+    '@type': 'TechArticle',
+    headline: client.title,
+    description: client.summary,
+    datePublished: client.updated_at,
+    dateModified: client.updated_at,
+    mainEntityOfPage: `${baseOrigin}/clients/${client.slug}/`,
+  },
+];
+---
+
+<ObservatoryShell
+  title={client.title}
+  description={client.summary}
+  canonicalPath={`/clients/${client.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页总览', href: '/' },
+    { name: '客户端库', href: '/clients/' },
+    { name: client.name },
+  ]}
+  schemas={schemas}
+>
+  <EditorialArticleFrame
+    badgeLabel={`客户端 · ${client.platforms.join(' / ')}`}
+    title={client.title}
+    summary={client.summary}
+    updatedAt={client.updated_at}
+    keywords={[...client.supported_protocols, ...client.target_keywords]}
+    coreTakeaway={client.core_takeaway}
+    sections={client.sections}
+    comparisonTable={client.comparison_table}
+    stepsTitle="客户端配置步骤"
+    steps={client.setup_steps_outline}
+    faqs={client.faqs}
+    relatedLinks={relatedLinks}
+  />
+</ObservatoryShell>

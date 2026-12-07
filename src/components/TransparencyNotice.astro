@@ -1,0 +1,43 @@
+---
+import { observatorySite } from '../lib/observatory-store.ts';
+
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className = '' } = Astro.props;
+---
+
+<section
+  aria-label={observatorySite.ui_meta.disclosure_title}
+  class={`rounded-xl border border-[#CFD8E6] bg-white p-4 sm:p-5 ${className}`.trim()}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9EEF5] pb-2.5">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded bg-[#0E4D64] px-2 py-0.5 text-[11px] font-bold text-white whitespace-nowrap">
+        {observatorySite.ui_meta.disclosure_title}
+      </span>
+      <span class="text-xs font-semibold text-[#0D1B2A] whitespace-nowrap">
+        基准日 {observatorySite.data_updated_at}
+      </span>
+    </div>
+    <a
+      href="/disclaimer/"
+      class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:text-[#D94E34] hover:underline"
+    >
+      完整声明 →
+    </a>
+  </div>
+
+  <div class={`mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#334458] ${compact ? 'line-clamp-3' : ''}`}>
+    <p>{observatorySite.disclosure.neutrality_statement}</p>
+    <p>{observatorySite.disclosure.affiliate_disclosure}</p>
+    {!compact && (
+      <>
+        <p>{observatorySite.disclosure.methodology_note}</p>
+        <p>{observatorySite.disclosure.no_fabrication_policy}</p>
+      </>
+    )}
+  </div>
+</section>

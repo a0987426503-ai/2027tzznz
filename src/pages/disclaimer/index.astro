@@ -1,0 +1,43 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import { observatorySite } from '../../lib/observatory-store.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `中立评估口径与免责声明（${observatorySite.default_year}）`;
+const pageDescription = `${observatorySite.site_name} 的推广披露政策、客观数据核查边界及免责说明。`;
+
+const schemas = [
+  {
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: pageDescription,
+    url: `${baseOrigin}/disclaimer/`,
+    dateModified: observatorySite.data_updated_at,
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/disclaimer/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '免责声明' }]}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-4">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      合规与声明
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <div class="space-y-3 text-sm leading-relaxed text-[#334458]">
+      <p>{observatorySite.disclosure.neutrality_statement}</p>
+      <p>{observatorySite.disclosure.affiliate_disclosure}</p>
+      <p>{observatorySite.disclosure.methodology_note}</p>
+      <p>{observatorySite.disclosure.no_fabrication_policy}</p>
+      <p>{observatorySite.disclosure.footer_disclaimer}</p>
+    </div>
+  </section>
+
+  <TransparencyNotice />
+</ObservatoryShell>

@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --obs-canvas: #f3f5f9;
+  --obs-surface: #ffffff;
+  --obs-mineral: #e9eef5;
+  --obs-border: #cfd8e6;
+  --obs-border-strong: #b0bfd4;
+  --obs-ink: #0d1b2a;
+  --obs-ink-sub: #334458;
+  --obs-ink-muted: #5c6f84;
+  --obs-petrol: #0e4d64;
+  --obs-petrol-deep: #093748;
+  --obs-petrol-soft: #e6f2f6;
+  --obs-coral: #d94e34;
+  --obs-coral-deep: #b83b24;
+  --obs-coral-soft: #fef1ee;
+  --obs-azure: #0284c7;
+  --obs-azure-soft: #e0f2fe;
+  --obs-tier1-bg: #e6f7f4;
+  --obs-tier1-fg: #0e5a4e;
+  --obs-tier2-bg: #eff6ff;
+  --obs-tier2-fg: #1d4ed8;
+  --obs-tier3-bg: #fef2f2;
+  --obs-tier3-fg: #9f1239;
+}
+
+@layer base {
+  html {
+    background-color: var(--obs-canvas);
+    color: var(--obs-ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI",
+      system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--obs-canvas);
+    color: var(--obs-ink);
+  }
+
+  ::selection {
+    background-color: #cde7f0;
+    color: #093748;
+  }
+}

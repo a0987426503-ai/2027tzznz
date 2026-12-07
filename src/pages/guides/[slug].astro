@@ -1,0 +1,80 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import EditorialArticleFrame from '../../components/EditorialArticleFrame.astro';
+import {
+  clientApps,
+  guidePosts,
+  observatorySite,
+  tutorialGuides,
+} from '../../lib/observatory-store.ts';
+import type { GuidePostEntry, TutorialEntry } from '../../types/observatory.ts';
+
+export function getStaticPaths() {
+  const postRoutes = guidePosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { kind: 'post' as const, post },
+  }));
+  const tutorialRoutes = tutorialGuides.map((tutorial) => ({
+    params: { slug: tutorial.slug },
+    props: { kind: 'tutorial' as const, tutorial },
+  }));
+  return [...postRoutes, ...tutorialRoutes];
+}
+
+type Props =
+  | { kind: 'post'; post: GuidePostEntry }
+  | { kind: 'tutorial'; tutorial: TutorialEntry };
+
+const props = Astro.props;
+const entry = props.kind === 'post' ? props.post : props.tutorial;
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const steps = props.kind === 'post' ? props.post.action_steps : props.tutorial.outline;
+const badgeLabel = props.kind === 'post' ? props.post.category : '实操教程';
+
+const relatedLinks =
+  props.kind === 'post'
+    ? props.post.related_client_slugs
+        .map((s) => clientApps.find((c) => c.slug === s))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        .map((c) => ({ label: `${c.name} 配置手册`, href: `/clients/${c.slug}/` }))
+    : [];
+
+const schemas = [
+  {
+    '@type': 'Article',
+    headline: entry.title,
+    description: entry.summary,
+    datePublished: entry.updated_at,
+    dateModified: entry.updated_at,
+    mainEntityOfPage: `${baseOrigin}/guides/${entry.slug}/`,
+  },
+];
+---
+
+<ObservatoryShell
+  title={entry.title}
+  description={entry.summary}
+  canonicalPath={`/guides/${entry.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页总览', href: '/' },
+    { name: '百科指南', href: '/guides/' },
+    { name: entry.title },
+  ]}
+  schemas={schemas}
+>
+  <EditorialArticleFrame
+    badgeLabel={badgeLabel}
+    title={entry.title}
+    summary={entry.summary}
+    updatedAt={entry.updated_at}
+    keywords={entry.target_keywords}
+    coreTakeaway={entry.core_takeaway}
+    sections={entry.sections}
+    comparisonTable={entry.comparison_table}
+    stepsTitle="核心行动清单"
+    steps={steps}
+    faqs={entry.faqs}
+    relatedLinks={relatedLinks}
+  />
+</ObservatoryShell>

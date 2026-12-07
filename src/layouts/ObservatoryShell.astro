@@ -1,0 +1,277 @@
+---
+import '../styles/mineral-ocean.css';
+import SeoSchemaHead from '../components/SeoSchemaHead.astro';
+import { observatorySite, observatoryStats } from '../lib/observatory-store.ts';
+import type { LdJsonObject, SectionAnchor, TrailLink } from '../types/observatory.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: TrailLink[];
+  jumpLinks?: SectionAnchor[];
+  schemas?: LdJsonObject[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  jumpLinks = [],
+  schemas = [],
+  noindex = false,
+} = Astro.props;
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const normPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${baseOrigin}${normPath}`;
+const fullTitle = title.includes(observatorySite.site_name)
+  ? title
+  : `${title} | ${observatorySite.site_name}`;
+const isHome = normPath === '/';
+const currentPath = Astro.url.pathname;
+
+const navTabs = [
+  { label: observatorySite.ui_meta.nav_home_label, href: '/' },
+  { label: '榜单矩阵', href: '/ranking/' },
+  { label: '品牌全库', href: '/providers/' },
+  { label: '横向对比', href: '/compare/' },
+  { label: '选型专题', href: '/recommend/' },
+  { label: '稳健梯队', href: '/tier-list/' },
+  { label: '百科指南', href: '/guides/' },
+  { label: '客户端库', href: '/clients/' },
+  { label: '排障手册', href: '/issues/' },
+  { label: '站内检索', href: '/search/' },
+];
+---
+
+<!doctype html>
+<html lang={observatorySite.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${observatorySite.site_name} RSS`}
+      href={`${baseOrigin}/feed.xml`}
+    />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={observatorySite.site_name} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <SeoSchemaHead
+      breadcrumbs={!isHome ? breadcrumbs : []}
+      schemas={schemas}
+      pageUrl={canonicalUrl}
+    />
+    <slot name="head" />
+  </head>
+
+  <body class="flex min-h-screen flex-col bg-[#F3F5F9] text-[#0D1B2A]">
+    <!-- 顶部下划线页签导览条（3px 矿青顶边 + 单层通栏 + 直接露出 首页总览 永不隐藏） -->
+    <header class="sticky top-0 z-40 border-t-[3px] border-t-[#0E4D64] border-b border-b-[#CFD8E6] bg-white/95 backdrop-blur">
+      <div class="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div class="flex min-w-0 flex-1 items-center gap-5">
+          <a
+            href="/"
+            class="inline-flex shrink-0 items-center gap-2 py-2.5 whitespace-nowrap transition-opacity hover:opacity-85"
+          >
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#0E4D64] bg-[#E6F2F6] font-mono text-xs font-extrabold text-[#0E4D64] whitespace-nowrap">
+              27
+            </span>
+            <span class="text-sm font-extrabold tracking-tight text-[#0D1B2A] whitespace-nowrap">
+              {observatorySite.site_name}
+            </span>
+          </a>
+
+          <!-- 下划线页签导航：首页总览恒定暴露不隐藏 -->
+          <nav
+            aria-label="全站主导览"
+            class="flex flex-1 items-center gap-1 overflow-x-auto"
+          >
+            {navTabs.map((tab) => {
+              const isRoot = tab.href === '/';
+              const active = isRoot
+                ? currentPath === '/'
+                : currentPath.startsWith(tab.href);
+              return (
+                <a
+                  href={tab.href}
+                  class={`inline-flex shrink-0 items-center border-b-2 px-2.5 py-3 text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'border-[#0E4D64] text-[#0E4D64]'
+                      : isRoot
+                        ? 'border-transparent text-[#D94E34] hover:border-[#D94E34]/50'
+                        : 'border-transparent text-[#334458] hover:border-[#B0BFD4] hover:text-[#0E4D64]'
+                  }`}
+                >
+                  {tab.label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div class="hidden shrink-0 items-center gap-2 lg:flex">
+          <span class="rounded border border-[#CFD8E6] bg-[#F3F5F9] px-2 py-1 font-mono text-[11px] font-semibold text-[#0E4D64] whitespace-nowrap">
+            {observatorySite.data_updated_at}
+          </span>
+          <a
+            href="/feed.xml"
+            class="rounded border border-[#CFD8E6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+          >
+            RSS
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-[1360px] flex-1 space-y-6 px-4 py-6 sm:px-6">
+      {(!isHome && breadcrumbs.length > 0) || jumpLinks.length > 0 ? (
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CFD8E6] bg-white px-4 py-2.5 text-xs">
+          {!isHome && breadcrumbs.length > 0 ? (
+            <nav aria-label="位置导览" class="flex flex-wrap items-center gap-1.5 text-[#5C6F84]">
+              {breadcrumbs.map((crumb, idx) => (
+                <>
+                  {idx > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.href ? (
+                    <a
+                      href={crumb.href}
+                      class="whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                    >
+                      {crumb.name}
+                    </a>
+                  ) : (
+                    <span class="font-bold text-[#0D1B2A] whitespace-nowrap">
+                      {crumb.name}
+                    </span>
+                  )}
+                </>
+              ))}
+            </nav>
+          ) : (
+            <span class="font-mono text-[11px] font-semibold text-[#0E4D64] whitespace-nowrap">
+              {observatorySite.ui_meta.badge_text} · 收录 {observatoryStats.total_brands} 家 / {observatoryStats.total_plans} 档方案
+            </span>
+          )}
+
+          {jumpLinks.length > 0 && (
+            <nav aria-label="本页快捷锚点" class="flex flex-wrap items-center gap-1.5">
+              {jumpLinks.map((anchor) => (
+                <a
+                  href={`#${anchor.id}`}
+                  class="rounded-md border border-[#CFD8E6] bg-[#F3F5F9] px-2.5 py-1 text-[11px] font-semibold text-[#334458] whitespace-nowrap hover:border-[#0E4D64] hover:bg-[#E6F2F6] hover:text-[#0E4D64]"
+                >
+                  {anchor.text}
+                </a>
+              ))}
+            </nav>
+          )}
+        </div>
+      ) : null}
+
+      <slot />
+    </main>
+
+    <!-- 浅矿灰四栏结构化页脚（区别于深色暗底页脚） -->
+    <footer class="mt-12 border-t-2 border-[#0E4D64] bg-[#E9EEF5] text-[#334458]">
+      <div class="mx-auto max-w-[1360px] px-4 py-8 sm:px-6">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[#0E4D64] font-mono text-[11px] font-extrabold text-white whitespace-nowrap">
+                27
+              </span>
+              <span class="text-sm font-bold text-[#0D1B2A] whitespace-nowrap">
+                {observatorySite.site_name}
+              </span>
+            </div>
+            <p class="text-xs leading-relaxed text-[#334458]">
+              {observatorySite.site_tagline}。默认年份 {observatorySite.default_year}，基准日期 {observatorySite.data_updated_at}。
+            </p>
+            <p class="text-[11px] text-[#5C6F84]">
+              {observatorySite.disclosure.footer_disclaimer}
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold tracking-wider text-[#0E4D64]">
+              核心数据矩阵
+            </h3>
+            <ul class="mt-3 space-y-1.5 text-xs">
+              <li><a href="/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">首页总览</a></li>
+              <li><a href="/providers/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">全库 {observatoryStats.total_brands} 家档案</a></li>
+              <li><a href="/ranking/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">六维参数排行榜</a></li>
+              <li><a href="/tier-list/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">三梯队稳健矩阵</a></li>
+              <li><a href="/database/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">全站套餐统计库</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold tracking-wider text-[#0E4D64]">
+              选型工具与科普
+            </h3>
+            <ul class="mt-3 space-y-1.5 text-xs">
+              <li><a href="/compare/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">1v1 横向对比中心</a></li>
+              <li><a href="/recommend/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">八大高频场景专题</a></li>
+              <li><a href="/guides/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">选型指南与教程</a></li>
+              <li><a href="/clients/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">客户端适配图谱</a></li>
+              <li><a href="/issues/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">常见故障排查手册</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold tracking-wider text-[#0E4D64]">
+              口径与订阅索引
+            </h3>
+            <ul class="mt-3 space-y-1.5 text-xs">
+              <li><a href="/methodology/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">评分与稳健模型</a></li>
+              <li><a href="/about/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">关于观察站</a></li>
+              <li><a href="/changelog/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">数据校对日志</a></li>
+              <li><a href="/disclaimer/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">中立与免责声明</a></li>
+              <li><a href="/search/" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">站内参数检索</a></li>
+              <li><a href="/feed.xml" class="whitespace-nowrap hover:text-[#0E4D64] hover:underline">RSS 订阅 (/feed.xml)</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#CFD8E6] pt-4 text-[11px] text-[#5C6F84]">
+          <span>© {observatorySite.default_year} {observatorySite.site_name} · 唯一主域 {observatorySite.domain}</span>
+          <span class="font-mono whitespace-nowrap">SSOT {observatorySite.data_updated_at}</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      document.addEventListener('click', (ev) => {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-copy-code]') : null;
+        if (!btn) return;
+        const code = btn.getAttribute('data-copy-code');
+        if (!code || !navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(() => {
+          const prev = btn.textContent;
+          btn.textContent = '已复制优惠码';
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1500);
+        });
+      });
+    </script>
+  </body>
+</html>

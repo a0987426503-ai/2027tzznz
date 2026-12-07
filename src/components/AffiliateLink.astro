@@ -1,0 +1,30 @@
+---
+interface Props {
+  brandId: string;
+  brandName: string;
+  href: string;
+  label?: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const {
+  brandId,
+  brandName,
+  href,
+  label = '直达官网',
+  class: className = '',
+  ariaLabel,
+} = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="nofollow sponsored noopener noreferrer"
+  data-affiliate-brand={brandId}
+  aria-label={ariaLabel ?? `前往 ${brandName} 官方网站（含合作推荐标识）`}
+  class={`whitespace-nowrap ${className}`.trim()}
+>
+  <slot>{label}</slot>
+</a>

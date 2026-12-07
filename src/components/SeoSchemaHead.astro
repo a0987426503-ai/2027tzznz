@@ -1,0 +1,69 @@
+---
+import { observatorySite } from '../lib/observatory-store.ts';
+import type { LdJsonObject, TrailLink } from '../types/observatory.ts';
+
+interface Props {
+  breadcrumbs?: TrailLink[];
+  schemas?: LdJsonObject[];
+  pageUrl: string;
+}
+
+const { breadcrumbs = [], schemas = [], pageUrl } = Astro.props;
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+
+const siteGraph: LdJsonObject = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${baseOrigin}/#publisher`,
+      name: observatorySite.site_name,
+      url: `${baseOrigin}/`,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${baseOrigin}/#website`,
+      name: observatorySite.site_name,
+      url: `${baseOrigin}/`,
+      description: observatorySite.site_tagline,
+      inLanguage: observatorySite.language,
+      publisher: { '@id': `${baseOrigin}/#publisher` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${baseOrigin}/search/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ],
+};
+
+const breadcrumbLd: LdJsonObject | null =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: item.href
+            ? item.href.startsWith('http')
+              ? item.href
+              : `${baseOrigin}${item.href}`
+            : pageUrl,
+        })),
+      }
+    : null;
+
+const allBlocks: LdJsonObject[] = [
+  siteGraph,
+  ...(breadcrumbLd ? [breadcrumbLd] : []),
+  ...schemas.map((item) => ({ '@context': 'https://schema.org', ...item })),
+];
+---
+
+{
+  allBlocks.map((block) => (
+    <script type="application/ld+json" set:html={JSON.stringify(block)} />
+  ))
+}

@@ -1,0 +1,125 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import {
+  evaluatedVendors,
+  observatorySite,
+  observatoryStats,
+} from '../../lib/observatory-store.ts';
+import { fmtYuan } from '../../lib/rating-model.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `${observatorySite.default_year} 三梯队稳健评级墙：全库 ${observatoryStats.total_brands} 家分层核查`;
+const pageDescription = `依据运营存续年份与专线透明度将 ${observatoryStats.total_brands} 家机场划分至第一/二/三稳健梯队，明确各自定位与试用建议。`;
+
+const bands = [
+  {
+    tier: 'low' as const,
+    heading: '第一梯队 · 成熟稳健优选',
+    badgeClass: 'bg-[#E6F7F4] text-[#0E5A4E]',
+    note: '上线时间满 2 年及以上且采用 IEPL/IPLC 或 BGP 专线，适合作为长期主力订阅。',
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'low'),
+  },
+  {
+    tier: 'medium' as const,
+    heading: '第二梯队 · 新锐成长之选',
+    badgeClass: 'bg-[#EFF6FF] text-[#1D4ED8]',
+    note: `${observatorySite.default_year} 年上线新锐专线服务商，月付试错门槛低，建议先按月验证。`,
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'medium'),
+  },
+  {
+    tier: 'high' as const,
+    heading: '第三梯队 · 官网实时核验',
+    badgeClass: 'bg-[#FEF2F2] text-[#9F1239]',
+    note: '采取官网控制台实时发布，最新节点、协议与资费以官网面板展示为准。',
+    items: evaluatedVendors.filter((m) => m.risk.tier === 'high'),
+  },
+];
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: pageTitle,
+    numberOfItems: evaluatedVendors.length,
+    itemListElement: evaluatedVendors.map((m, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: m.brand.name,
+      url: `${baseOrigin}/reviews/${m.brand.slug}/`,
+    })),
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/tier-list/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '稳健梯队' }]}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      三梯队稳健分层
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-2 text-sm text-[#334458]">{pageDescription}</p>
+  </section>
+
+  <div class="space-y-5">
+    {bands.map((band) => (
+      <section class="rounded-2xl border border-[#CFD8E6] bg-white p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E9EEF5] pb-3">
+          <span class={`rounded px-3 py-1 text-xs font-bold whitespace-nowrap ${band.badgeClass}`}>
+            {band.heading}
+          </span>
+          <span class="font-mono text-xs font-bold text-[#0D1B2A] whitespace-nowrap">
+            共 {band.items.length} 家
+          </span>
+        </div>
+        <p class="mt-2.5 text-xs text-[#5C6F84]">{band.note}</p>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {band.items.map((m) => (
+            <div class="flex flex-col justify-between rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] p-4">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <a
+                    href={`/reviews/${m.brand.slug}/`}
+                    class="text-sm font-bold text-[#0D1B2A] whitespace-nowrap hover:text-[#0E4D64] hover:underline"
+                  >
+                    #{m.display_rank} {m.brand.name}
+                  </a>
+                  <span class="font-mono text-xs font-bold text-[#0E4D64] whitespace-nowrap">
+                    {m.spec_score.total}分
+                  </span>
+                </div>
+                <p class="mt-1 text-xs text-[#5C6F84]">
+                  {m.brand.line_type_raw} · {m.brand.protocols_raw} · {fmtYuan(m.primary_monthly_plan?.price ?? null)}
+                </p>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-2 border-t border-[#CFD8E6] pt-2.5">
+                <a
+                  href={`/reviews/${m.brand.slug}/`}
+                  class="text-xs font-semibold text-[#0E4D64] whitespace-nowrap hover:underline"
+                >
+                  档案详情
+                </a>
+                <AffiliateLink
+                  brandId={m.brand.id}
+                  brandName={m.brand.name}
+                  href={m.brand.affiliate_url}
+                  label="直达官网 →"
+                  class="rounded bg-[#0E4D64] px-2.5 py-1 text-[11px] font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <TransparencyNotice />
+</ObservatoryShell>

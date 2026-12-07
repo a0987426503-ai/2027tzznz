@@ -1,0 +1,108 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import { observatorySite } from '../../lib/observatory-store.ts';
+
+const pageTitle = `站内参数与知识库检索（${observatorySite.default_year}）`;
+const pageDescription = `按服务商名称、优惠码、专线架构、传输协议或教程关键词实时检索全站索引库。`;
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/search/"
+  noindex={true}
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '站内检索' }]}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6 space-y-4">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      全站客户端检索
+    </span>
+    <h1 class="text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <div class="flex flex-wrap gap-2">
+      <input
+        id="obs-search-box"
+        type="search"
+        placeholder="输入品牌名、优惠码（如 HQ66）、Trojan 或关键词..."
+        class="min-w-[260px] flex-1 rounded-xl border border-[#CFD8E6] bg-[#F3F5F9] px-4 py-2.5 text-sm text-[#0D1B2A] focus:border-[#0E4D64] focus:bg-white focus:outline-none"
+      />
+      <button
+        id="obs-search-clear"
+        type="button"
+        class="cursor-pointer rounded-xl border border-[#CFD8E6] bg-white px-4 py-2.5 text-xs font-bold text-[#334458] whitespace-nowrap hover:border-[#0E4D64]"
+      >
+        重置
+      </button>
+    </div>
+    <p id="obs-search-count" class="text-xs text-[#5C6F84]">正在载入索引...</p>
+  </section>
+
+  <section id="obs-search-results" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></section>
+
+  <TransparencyNotice compact={true} />
+
+  <script is:inline>
+    (() => {
+      const input = document.getElementById('obs-search-box');
+      const clearBtn = document.getElementById('obs-search-clear');
+      const countEl = document.getElementById('obs-search-count');
+      const resultsEl = document.getElementById('obs-search-results');
+      if (!input || !resultsEl || !countEl) return;
+
+      let indexItems = [];
+
+      const render = (q) => {
+        const kw = q.trim().toLowerCase();
+        const hits = kw
+          ? indexItems.filter((item) => {
+              const hay = [item.title, item.summary, ...(item.keywords || [])]
+                .join(' ')
+                .toLowerCase();
+              return hay.includes(kw);
+            })
+          : indexItems.slice(0, 18);
+
+        countEl.textContent = kw
+          ? `关键词 “${q}” 共命中 ${hits.length} 条记录`
+          : `默认展示前 ${hits.length} 条索引记录（共 ${indexItems.length} 条）`;
+
+        resultsEl.innerHTML = hits
+          .map(
+            (item) => `
+              <a href="${item.url}" class="flex flex-col justify-between rounded-xl border border-[#CFD8E6] bg-white p-4 transition-colors hover:border-[#0E4D64]">
+                <div>
+                  <span class="inline-block rounded bg-[#E6F2F6] px-2 py-0.5 text-[10px] font-bold text-[#0E4D64] whitespace-nowrap">${item.type}</span>
+                  <h2 class="mt-2 text-sm font-bold text-[#0D1B2A]">${item.title}</h2>
+                  <p class="mt-1 text-xs text-[#5C6F84]">${item.summary}</p>
+                </div>
+                <span class="mt-3 text-xs font-semibold text-[#0E4D64] whitespace-nowrap">查看详情 →</span>
+              </a>
+            `,
+          )
+          .join('');
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const initQ = params.get('q') || '';
+      input.value = initQ;
+
+      fetch('/search-index.json')
+        .then((r) => r.json())
+        .then((data) => {
+          indexItems = Array.isArray(data) ? data : [];
+          render(input.value);
+        })
+        .catch(() => {
+          countEl.textContent = '索引载入失败，请刷新重试。';
+        });
+
+      input.addEventListener('input', () => render(input.value));
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          input.value = '';
+          render('');
+        });
+      }
+    })();
+  </script>
+</ObservatoryShell>

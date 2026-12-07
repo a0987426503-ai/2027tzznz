@@ -1,0 +1,87 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { observatorySite } from '../lib/observatory-store.ts';
+import { fmtPerGb, fmtYuan } from '../lib/rating-model.ts';
+import type { VendorEvaluation } from '../types/observatory.ts';
+
+interface Props {
+  vendor: VendorEvaluation;
+  headline?: string;
+}
+
+const {
+  vendor,
+  headline = `${observatorySite.default_year} 观察站 #1 首推标杆：${vendor.brand.name}`,
+} = Astro.props;
+
+const monthPlan = vendor.primary_monthly_plan;
+const yearPlan = vendor.plans.find((p) => p.period === 'year') ?? null;
+---
+
+<aside class="rounded-2xl border border-[#0E4D64]/20 bg-white p-5 shadow-xs">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E9EEF5] pb-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="rounded bg-[#D94E34] px-2.5 py-0.5 text-xs font-bold text-white whitespace-nowrap">
+        #{vendor.display_rank} {observatorySite.ui_meta.anchor_heading}
+      </span>
+      <span class="rounded bg-[#E6F7F4] px-2.5 py-0.5 text-xs font-semibold text-[#0E5A4E] whitespace-nowrap">
+        {vendor.risk.tier_label}
+      </span>
+      <span class="font-mono text-xs font-semibold text-[#0E4D64] whitespace-nowrap">
+        参数指数 {vendor.spec_score.total}/100
+      </span>
+    </div>
+    <span class="font-mono text-[11px] text-[#5C6F84] whitespace-nowrap">
+      {vendor.brand.launched_year ? `${vendor.brand.launched_year} 年上线` : '官网实时'} · {vendor.brand.line_type_raw}
+    </span>
+  </div>
+
+  <div class="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div class="min-w-0 flex-1 space-y-2">
+      <h2 class="text-lg font-bold text-[#0D1B2A]">
+        <a href={`/reviews/${vendor.brand.slug}/`} class="hover:text-[#0E4D64] hover:underline">
+          {headline}
+        </a>
+      </h2>
+      <p class="text-xs leading-relaxed text-[#334458] sm:text-sm">
+        {vendor.brand.highlight_summary}
+      </p>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-[#334458]">
+        <span class="whitespace-nowrap">
+          月付门槛：<strong class="font-mono text-[#0D1B2A]">{monthPlan ? `${monthPlan.price}元 / ${monthPlan.data_gb}GB` : fmtYuan(null)}</strong>
+        </span>
+        <span class="whitespace-nowrap">
+          年付月均：<strong class="font-mono text-[#0E4D64]">{yearPlan?.monthly_equiv !== null && yearPlan?.monthly_equiv !== undefined ? `${yearPlan.monthly_equiv.toFixed(2)}元/月` : '灵活周期'}</strong>
+        </span>
+        <span class="whitespace-nowrap">
+          最低单价：<strong class="font-mono text-[#D94E34]">{fmtPerGb(vendor.lowest_per_gb)}</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex shrink-0 flex-wrap items-center gap-2">
+      {vendor.brand.promo_code && (
+        <button
+          type="button"
+          data-copy-code={vendor.brand.promo_code}
+          class="cursor-pointer rounded-lg border border-[#0E4D64]/30 bg-[#E6F2F6] px-3 py-2 font-mono text-xs font-bold text-[#0E4D64] whitespace-nowrap transition-colors hover:bg-[#0E4D64] hover:text-white"
+        >
+          复制优惠码 {vendor.brand.promo_code}
+        </button>
+      )}
+      <a
+        href={`/reviews/${vendor.brand.slug}/`}
+        class="inline-flex items-center rounded-lg border border-[#CFD8E6] bg-[#F3F5F9] px-3 py-2 text-xs font-semibold text-[#0D1B2A] whitespace-nowrap hover:border-[#0E4D64] hover:text-[#0E4D64]"
+      >
+        档案详情
+      </a>
+      <AffiliateLink
+        brandId={vendor.brand.id}
+        brandName={vendor.brand.name}
+        href={vendor.brand.affiliate_url}
+        label={`直达 ${vendor.brand.name} 官网 →`}
+        class="inline-flex items-center rounded-lg bg-[#0E4D64] px-3.5 py-2 text-xs font-bold text-white whitespace-nowrap hover:bg-[#093748]"
+      />
+    </div>
+  </div>
+</aside>

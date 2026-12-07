@@ -1,0 +1,74 @@
+---
+import ObservatoryShell from '../../layouts/ObservatoryShell.astro';
+import TransparencyNotice from '../../components/TransparencyNotice.astro';
+import {
+  observatorySite,
+  versusMatchups,
+  vendorById,
+} from '../../lib/observatory-store.ts';
+
+const baseOrigin = observatorySite.base_url.replace(/\/$/, '');
+const pageTitle = `${observatorySite.default_year} 机场 1v1 横向参数对比中心（${versusMatchups.length} 组对决）`;
+const pageDescription = `集中对照热门一线 IEPL/IPLC 专线服务商在入门月付、年付月均、每 GB 单价、协议兼容与优惠码维度的真实差异。`;
+
+const schemas = [
+  {
+    '@type': 'ItemList',
+    name: pageTitle,
+    numberOfItems: versusMatchups.length,
+    itemListElement: versusMatchups.map((p, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: p.title,
+      url: `${baseOrigin}/compare/${p.slug}/`,
+    })),
+  },
+];
+---
+
+<ObservatoryShell
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/compare/"
+  breadcrumbs={[{ name: '首页总览', href: '/' }, { name: '横向对比' }]}
+  schemas={schemas}
+>
+  <section class="rounded-2xl border border-[#CFD8E6] bg-white p-6">
+    <span class="rounded bg-[#0E4D64] px-2.5 py-1 text-xs font-bold text-white whitespace-nowrap">
+      1v1 对比矩阵
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold text-[#0D1B2A] sm:text-3xl">{pageTitle}</h1>
+    <p class="mt-2 text-sm text-[#334458]">{pageDescription}</p>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {versusMatchups.map((pair) => {
+      const a = vendorById.get(pair.brand_a_id);
+      const b = vendorById.get(pair.brand_b_id);
+      return (
+        <a
+          href={`/compare/${pair.slug}/`}
+          class="flex flex-col justify-between rounded-2xl border border-[#CFD8E6] bg-white p-5 transition-colors hover:border-[#0E4D64] hover:bg-[#E6F2F6]/40"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="rounded bg-[#E6F2F6] px-2 py-0.5 font-mono font-bold text-[#0E4D64] whitespace-nowrap">
+                {a?.brand.name} VS {b?.brand.name}
+              </span>
+              <span class="font-mono text-[#5C6F84] whitespace-nowrap">
+                {a?.spec_score.total} : {b?.spec_score.total}
+              </span>
+            </div>
+            <h2 class="mt-2.5 text-base font-bold text-[#0D1B2A]">{pair.title}</h2>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#5C6F84]">{pair.summary}</p>
+          </div>
+          <span class="mt-4 text-xs font-bold text-[#0E4D64] whitespace-nowrap">
+            进入 1v1 参数对照 →
+          </span>
+        </a>
+      );
+    })}
+  </section>
+
+  <TransparencyNotice />
+</ObservatoryShell>
